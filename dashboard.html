@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#103c3d">
+  <title>Dashboard · Metrobús y COVID-19</title>
+  <style>
+/* Tipografía del sistema y gráficos vectoriales para abrir el informe sin conexión. */
+:root {
+  color-scheme: light; --ink: #152e30; --faint: #526765; --green: #10675f; --accent: #12776d;
+  --warm: #b54d22; --blue: #3759a3; --rule: #d4dedb; --paper: #f4f7f6; --white: #fff;
+  --deep: #103c3d; --focus: #b04f0e; --radius: 16px;
+  font-family: "Source Sans 3", "Segoe UI", system-ui, sans-serif; font-size: 100%;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); line-height: 1.48; }
+h1,h2,h3,p,figure,fieldset { margin: 0; }
+h1,h2,h3 { text-wrap: balance; }
+h1,h2 { font-family: "Baskervville", Georgia, serif; font-weight: 500; letter-spacing: -.035em; line-height: 1.06; }
+h1 { font-size: clamp(2.8rem, 6vw, 5.7rem); }
+h2 { font-size: clamp(2.15rem, 4vw, 3.7rem); }
+h3 { font-size: 1.13rem; line-height: 1.28; }
+p { max-width: 78ch; }
+a { color: var(--green); text-underline-offset: .18em; }
+button,input,select { font: inherit; }
+button,select,a,input[type=range] { touch-action: manipulation; }
+button,select { color: var(--ink); }
+button,a.button { cursor: pointer; }
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,[tabindex]:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 3px;
+}
+.skip { position: absolute; left: .5rem; top: -5rem; background: white; color: var(--ink); padding: .6rem; z-index: 20; }
+.skip:focus { top: .3rem; }
+.wrap { width: min(1200px, calc(100% - 3rem)); margin-inline: auto; }
+.mast { background: #fff; border-bottom: 1px solid var(--rule); }
+.mast-inner, .mast-actions, .controls-inline, .nav-foot, .section-nav, .leyenda, .heatkey { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.mast-inner { justify-content: space-between; min-height: 4.25rem; padding-block: .65rem; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; font-size: 1.03rem; font-weight: 700; text-decoration: none; color: var(--ink); }
+.brand::before { content: ""; width: 1.75rem; height: 1.75rem; border-radius: 8px; background: linear-gradient(140deg, transparent 41%, white 42% 48%, transparent 49% 57%, white 58% 64%, transparent 65%), var(--deep); }
+.brand small { padding-left: .6rem; border-left: 1px solid var(--rule); color: var(--faint); font-size: .88rem; font-weight: 550; }
+.button, button.action, .nav-foot a { display: inline-flex; align-items: center; justify-content: center; padding: .53rem .95rem; min-height: 2.6rem; border: 1px solid #a9b9b5; border-radius: 8px; color: var(--ink); background: white; font-weight: 650; text-decoration: none; }
+.button.primary { color: white; background: var(--green); border-color: var(--green); }
+.button:hover, button.action:hover, .nav-foot a:hover { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+.button.primary:hover { background: var(--deep); }
+select { padding: .46rem 2.2rem .46rem .65rem; min-height: 2.5rem; border: 1px solid #a8b8b5; border-radius: 7px; appearance: none; background: linear-gradient(45deg,transparent 50%,#415653 50%) calc(100% - 15px) 52%/5px 5px no-repeat, linear-gradient(135deg,#415653 50%,transparent 50%) calc(100% - 10px) 52%/5px 5px no-repeat, white; }
+main { padding-block: clamp(1rem,3vw,2.4rem); }
+.slide { min-width: 0; }
+.slide[hidden], [hidden] { display: none !important; }
+.kicker { font-size: .82rem; color: var(--green); font-weight: 750; letter-spacing: .085em; text-transform: uppercase; }
+.slide-head,.dash-head { margin: .6rem 0 1.4rem; }
+.slide-head h2,.dash-head h1 { margin: .25rem 0 .6rem; }
+.lead { color: var(--faint); font-size: clamp(1.04rem,1.6vw,1.22rem); }
+.cover { display: grid; grid-template-columns: 1.18fr .82fr; gap: clamp(1.5rem,4vw,4rem); align-items: center; background: var(--deep); color: #f6fcf9; padding: clamp(1.6rem,4.5vw,4.2rem); border-radius: 20px; }
+.cover .kicker { color: #b0e3d7; }
+.cover h1 { margin: .7rem 0 1.2rem; }
+.cover p { color: #d8eae5; font-size: 1.18rem; }
+.cover .controls-inline { margin-top: 1.5rem; }
+.cover .button { border-color: #b0e3d7; }
+.cover .button.primary { background: #b5e8d9; color: #113b38; }
+.cover-plot { padding: 1.15rem; background: #fff; color: var(--ink); border-radius: 12px; }
+.cover-plot svg { margin: .4rem 0; }
+.cover-plot figcaption { color: var(--faint); font-size: .92rem; }
+.cards,.grid,.plots { display: grid; gap: 1rem; }
+.cards { grid-template-columns: repeat(3,minmax(0,1fr)); margin: 1rem 0; }
+.grid,.plots { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.grid.wide { grid-template-columns: 1.45fr 1fr; }
+.panel,.metric { min-width: 0; background: white; border: 1px solid var(--rule); border-radius: var(--radius); padding: clamp(1rem,2vw,1.55rem); }
+.metric { border-top: 3px solid var(--accent); }
+.metric strong { display: block; font-size: clamp(1.7rem,3.5vw,2.8rem); line-height: 1.12; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.05em; }
+.metric span { display: block; font-size: .94rem; color: var(--faint); margin-top: .34rem; }
+.panel h3,.panel .lead { margin-bottom: .6rem; }
+.panel p + p, .panel h3:not(:first-child) { margin-top: .8rem; }
+.note,.help,figcaption { color: var(--faint); }
+.note { margin-top: .95rem; padding: .8rem 1rem; border-left: 3px solid var(--accent); background: #eaf3ef; border-radius: 0 8px 8px 0; }
+.help,figcaption,.leyenda { font-size: .94rem; }
+svg { display: block; width: 100%; height: auto; }
+.eje { fill: #475d5b; font: 16px "Segoe UI",sans-serif; }
+.rotulo { fill: #344c49; font: 600 16px "Segoe UI",sans-serif; }
+.guia { stroke: #dde6e2; stroke-width: 1; }
+.leyenda { gap: 1.25rem; margin: .6rem 0; }
+.keyline::before { content: ""; display: inline-block; width: 1.55rem; margin-right: .4rem; vertical-align: middle; border-top: 3px solid var(--color); }
+.keyline.dashed::before { border-top-style: dashed; }
+.lectura { display: block; font-size: .98rem; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: .45rem; }
+.control { display: grid; gap: .24rem; font-size: .94rem; font-weight: 650; }
+.control select { width: 100%; font-weight: 450; }
+.controls-inline { align-items: end; }
+.scrub { display: grid; gap: .2rem; margin: .8rem 0 .35rem; }
+.scrub input { width: 100%; accent-color: var(--green); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .97rem; }
+.tabla-scroll,.heat-scroll { overflow-x: auto; }
+th,td { padding: .58rem .55rem; text-align: right; border-bottom: 1px solid var(--rule); }
+th:first-child, td:first-child { text-align: left; }
+thead th { color: var(--faint); font-weight: 650; }
+tbody th { font-weight: 560; }
+caption { text-align: left; color: var(--faint); padding-bottom: .45rem; }
+.heat { table-layout: fixed; min-width: 520px; border-collapse: separate; border-spacing: 2px; }
+.heat th,.heat td { border: 0; padding: 0; text-align: center; }
+.heat abbr { text-decoration: none; }
+.heat th { font-size: .86rem; }
+.heat button { width: 100%; min-height: 2.05rem; font-size: .89rem; font-variant-numeric: tabular-nums; border: 0; border-radius: 4px; cursor: pointer; }
+.heat button[aria-pressed="true"] { outline: 2px solid #172e2e; outline-offset: -2px; box-shadow: inset 0 0 0 4px #fff; font-weight: 750; }
+.heat button:focus-visible { outline: 3px solid #e19832; outline-offset: -3px; }
+.heatkey { margin-top: .65rem; gap: .4rem; font-size: .85rem; color: var(--faint); }
+.heatkey i { display: inline-block; width: 4rem; height: .6rem; background: linear-gradient(to right,#643e89,#f8f9f6); }
+.heatkey i:last-of-type { background: linear-gradient(to right,#f8f9f6,#0c6860); }
+.bar-row { display: grid; grid-template-columns: 4rem 1fr 4.3rem; gap: .6rem; align-items: center; font-variant-numeric: tabular-nums; margin: .6rem 0; }
+.bar-row strong { text-align: right; font-size: .95rem; }
+.bar-track { border-radius: 4px; background: #e9efed; height: .85rem; overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.section-nav { gap: 1rem; margin-top: 1rem; }
+.section-nav a { font-weight: 650; }
+.nav-foot { border-top: 1px solid var(--rule); margin: 1.4rem 0 .5rem; padding-top: .9rem; justify-content: space-between; }
+.nav-foot .controls-inline { align-items: center; }
+progress { width: 7rem; accent-color: var(--green); }
+.nav-foot .inactive { opacity: .45; pointer-events: none; }
+.filter-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) auto; align-items: end; gap: .75rem; }
+.dash-block { scroll-margin-top: 1rem; margin-top: 1.2rem; }
+.block-head { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: .8rem; margin-bottom: .8rem; }
+.block-head h2 { font-size: clamp(1.7rem,3vw,2.35rem); }
+details { margin: .85rem 0 0; }
+summary { cursor: pointer; font-weight: 650; color: var(--green); }
+details .tabla-scroll { margin-top: .6rem; }
+.vacio { padding: 1rem; color: var(--faint); }
+.mono { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 860px) {
+  .grid.wide,.cover { grid-template-columns: 1fr; }
+  .cover-plot { max-width: 38rem; }
+  .filter-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .wrap { width: calc(100% - 1.25rem); }
+  .mast-inner { align-items: flex-start; }
+  .mast-actions { gap: .4rem; }
+  .mast-actions select { max-width: 10rem; }
+  .mast-inner,.nav-foot { row-gap: .65rem; }
+  .grid,.plots { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: repeat(auto-fit,minmax(min(10.6rem,100%),1fr)); gap: .5rem; }
+  .metric { padding: .7rem; }
+  .panel { padding: .9rem; }
+  .brand small { display: none; }
+  .heat-scroll { padding-bottom: .35rem; }
+  .cover { padding: 1.35rem; }
+  .cover-plot { padding: .75rem; }
+  .tabla-scroll th,.tabla-scroll td { padding: .48rem .35rem; }
+}
+@media (max-width: 400px) { .filter-grid { grid-template-columns: 1fr; } }
+@media print {
+  .mast-actions,.nav-foot,.section-nav,.filter-grid,.skip,.controls-inline,.scrub,.button { display: none !important; }
+  .slide[hidden] { display: block !important; }
+  .slide { break-after: page; }
+  body, .cover { background: white; color: #152e30; }
+  .cover p,.cover .kicker { color: #233; }
+  .cover,.panel,.metric { break-inside: avoid; }
+  main { padding: 0; }
+  .wrap { width: 100%; }
+  * { print-color-adjust: exact; }
+}
+
+.dash-head { padding: clamp(1.2rem,2.7vw,2.2rem); background: var(--deep); color: #f6fcf9; border-radius: var(--radius); }
+.dash-head h1 { font-size: clamp(2.05rem,4vw,3.65rem); }
+.dash-head .kicker,.dash-head .section-nav a { color: #b8e7da; }
+.dash-head .lead { color: #e2efeb; }
+.filter-grid + .help { margin-top: .65rem; }
+@media (max-width: 680px) { .eje,.rotulo { font-size: 21px; } }
+@media print { .dash-head { background: white; color: #152e30; } .dash-head .lead,.dash-head .kicker { color: #344c49; } }
+
+  </style>
+</head>
+<body>
+<noscript><p class="note">Activa JavaScript en el navegador para visualizar los datos y utilizar los filtros.</p></noscript>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="mast"><div class="wrap mast-inner"><a class="brand" href="presentacion.html">Metrobús CDMX <small>Movilidad y salud</small></a><a class="button" href="presentacion.html">Volver a la presentación</a></div></header>
+<main class="wrap" tabindex="-1" id="contenido">
+  <header class="dash-head"><div class="kicker">Ciudad de México · 2020–2021</div><h1>Dashboard de movilidad y salud</h1><p class="lead">Explora los viajes de la red o de una línea y compáralos con los casos registrados en unidades médicas de toda la ciudad.</p>
+  <nav class="section-nav" aria-label="Secciones del dashboard"><a href="#tendencias">Series</a><a href="#matriz">Matriz de correlación</a><a href="#dispersion">Desfases</a><a href="#datos">Datos semanales</a></nav></header>
+  <section class="panel" aria-label="Filtros del dashboard"><div class="filter-grid">
+    <label class="control">Desde el domingo<select id="desde"></select></label><label class="control">Hasta el domingo<select id="hasta"></select></label>
+    <label class="control">Afluencia de<select id="linea"></select></label><button class="action" type="button" id="restablecer">Restablecer</button></div>
+    <p id="rango" class="help" aria-live="polite"></p>
+  </section>
+  <div id="indicadores" class="cards"></div>
+  <section id="tendencias" class="panel dash-block"><div class="block-head"><h2>Series semanales</h2></div>
+    <div class="plots"><figure><h3 id="nomVia"></h3><div id="plotVia"></div></figure><figure><h3>Casos confirmados en CDMX</h3><div id="plotCas"></div></figure></div>
+    <label for="semDash" class="scrub">Inspeccionar una semana del intervalo<input id="semDash" type="range" value="0" min="0" step="1"></label><output id="valorDash" for="semDash" class="lectura"></output>
+  </section>
+  <section id="matriz" class="panel dash-block"><div class="block-head"><h2>Matriz de correlación</h2>
+    <div class="controls-inline"><label class="control">Escala de asociación<select id="escala"><option value="nivel">Totales semanales</option><option value="cambio">Cambios semanales</option></select></label>
+    <label class="control">Coeficiente<select id="metodo"><option value="pearson">Pearson</option><option value="spearman">Spearman</option></select></label></div></div>
+    <div class="grid wide"><div><div class="heat-scroll" id="heatDash"></div><div class="heatkey" aria-label="Escala de correlación">−1 <i></i> 0 <i></i> +1</div></div>
+    <div><h3>Leer una celda</h3><p id="celdaDash" class="lectura" aria-live="polite"></p><p>La matriz compara todas las líneas, la red y los casos en la misma semana del intervalo. Selecciona una celda o muévete con las flechas.</p><p id="queMetodo" class="help"></p><p class="help">Los totales de red incluyen las líneas. Los casos siempre tienen cobertura de ciudad. Los controles de escala y método también actualizan la dispersión.</p></div></div>
+  </section>
+  <section id="dispersion" class="panel dash-block"><div class="block-head"><h2>Viajes y casos posteriores</h2>
+    <label class="control">Casos medidos<select id="desfase"><option value="0">La misma semana</option><option value="1">Una semana después</option><option value="2">Dos semanas después</option><option value="3">Tres semanas después</option></select></label></div>
+    <div class="grid wide"><div id="plotPares"></div><div><h3 id="nomPares">Pares semanales</h3><p id="rPares" class="lectura" aria-live="polite"></p><p id="notaPares"></p>
+    <details id="detallePares"><summary>Consultar pares de la dispersión</summary><div id="filasPares"></div></details></div></div>
+  </section>
+  <section id="datos" class="panel dash-block"><div class="block-head"><h2>Datos del intervalo</h2><button type="button" class="action" id="descargar">Descargar CSV del intervalo</button></div>
+    <div id="resumenDash"></div><details><summary>Ver registros por semana</summary><div id="tablaDash"></div></details><p class="help">La tabla y la descarga contienen totales de viajes del ámbito elegido y casos de la CDMX para cada semana completa seleccionada.</p></section>
+  <footer class="nav-foot"><a href="presentacion.html#pronostico">Ver el modelo de regresión</a><a href="presentacion.html#cobertura">Consultar cobertura y conteos</a></footer>
+</main>
+<script type="application/json" id="datos-estudio">
+{"inventario":{"filasMovilidad":54376,"fechasMovilidad":7768,"inicioMovilidad":"2005-07-26","finMovilidad":"2026-10-31","nulosMovilidad":17227,"duplicadosMovilidad":0,"filasSalud":708,"fechasSalud":708,"inicioSalud":"2020-02-27","finSalud":"2022-02-03","nulosSalud":0,"inicioVentana":"2020-03-02","finVentana":"2021-12-31","filasVentana":4690,"nulosVentana":0,"diasVentana":670,"diasPareados":670,"diasUtiles":665},"semanas":[{"fin":"2020-03-08","lineas":[3087561,1237118,1120505,459032,614705,1409831,845214],"casos":17},{"fin":"2020-03-15","lineas":[2857004,1169497,1047816,422641,576917,1318240,820680],"casos":124},{"fin":"2020-03-22","lineas":[1976815,844891,796605,319114,469525,1019000,551054],"casos":296},{"fin":"2020-03-29","lineas":[1306374,583875,556085,220128,340507,672715,357612],"casos":494},{"fin":"2020-04-05","lineas":[969516,469615,438136,151544,284166,549665,269309],"casos":642},{"fin":"2020-04-12","lineas":[647336,337428,290581,89012,203573,372292,166720],"casos":1255},{"fin":"2020-04-19","lineas":[753152,398167,350460,106797,230620,433252,198184],"casos":2322},{"fin":"2020-04-26","lineas":[687566,358778,304218,93845,201008,384801,180522],"casos":3687},{"fin":"2020-05-03","lineas":[628270,337574,276441,92624,194429,366525,174273],"casos":4384},{"fin":"2020-05-10","lineas":[628655,323535,272152,89676,183174,362456,170581],"casos":5836},{"fin":"2020-05-17","lineas":[643560,332589,278623,96018,184812,366912,176150],"casos":7171},{"fin":"2020-05-24","lineas":[658304,338501,285872,100207,190144,380076,176896],"casos":8067},{"fin":"2020-05-31","lineas":[690419,350964,302274,107619,198617,390593,189511],"casos":7334},{"fin":"2020-06-07","lineas":[764204,378576,321978,122763,210986,416488,204131],"casos":7421},{"fin":"2020-06-14","lineas":[795831,393250,329451,130972,216033,423649,214640],"casos":7078},{"fin":"2020-06-21","lineas":[844865,417384,355562,139509,226898,450512,361462],"casos":7197},{"fin":"2020-06-28","lineas":[831313,416112,356369,140497,229972,441307,361694],"casos":6356},{"fin":"2020-07-05","lineas":[943677,441462,408723,172806,264437,500034,432536],"casos":6650},{"fin":"2020-07-12","lineas":[988857,459028,430511,190414,268430,517046,284268],"casos":6378},{"fin":"2020-07-19","lineas":[1044286,483656,457544,210507,279406,546146,307769],"casos":7698},{"fin":"2020-07-26","lineas":[1055836,487387,459453,207886,280929,547877,304787],"casos":7825},{"fin":"2020-08-02","lineas":[1089643,497156,470945,221894,287962,561014,316423],"casos":7331},{"fin":"2020-08-09","lineas":[1145429,519203,492437,239692,302382,577671,372199],"casos":6680},{"fin":"2020-08-16","lineas":[1201130,540512,513036,213060,308652,602243,383979],"casos":6798},{"fin":"2020-08-23","lineas":[1234578,548666,525456,266450,312637,604772,394314],"casos":7384},{"fin":"2020-08-30","lineas":[1230476,550130,520523,256323,312006,608840,401161],"casos":8348},{"fin":"2020-09-06","lineas":[1282843,559624,542359,276268,330430,629984,430528],"casos":8964},{"fin":"2020-09-13","lineas":[1290587,568279,535201,283561,596786,629760,462787],"casos":8432},{"fin":"2020-09-20","lineas":[1181412,521549,478559,166904,561516,581681,402436],"casos":6505},{"fin":"2020-09-27","lineas":[1352905,600504,492815,253440,675164,650760,321090],"casos":8059},{"fin":"2020-10-04","lineas":[1407588,632014,550596,273120,704082,677255,348946],"casos":7723},{"fin":"2020-10-11","lineas":[1409667,634915,561876,295310,706907,671686,437568],"casos":7850},{"fin":"2020-10-18","lineas":[1437209,643284,567142,299526,721267,680812,468845],"casos":9015},{"fin":"2020-10-25","lineas":[1393247,640812,565753,296652,721332,671597,484958],"casos":11980},{"fin":"2020-11-01","lineas":[1418296,639740,557563,296552,722461,654131,459500],"casos":11820},{"fin":"2020-11-08","lineas":[1347347,624969,540892,279744,698466,654482,458481],"casos":11207},{"fin":"2020-11-15","lineas":[1453732,675122,594091,323980,742903,702634,477878],"casos":14347},{"fin":"2020-11-22","lineas":[1324947,628381,552116,307836,701461,654682,451636],"casos":12898},{"fin":"2020-11-29","lineas":[1412665,658247,567939,307501,735951,685670,467453],"casos":19675},{"fin":"2020-12-06","lineas":[1451696,671676,584663,324693,749080,701914,477164],"casos":29072},{"fin":"2020-12-13","lineas":[1423636,659452,565777,286536,725816,581992,412972],"casos":34808},{"fin":"2020-12-20","lineas":[1395621,653596,561995,306507,730715,674871,459421],"casos":36452},{"fin":"2020-12-27","lineas":[882799,448864,367752,209099,538788,469380,324552],"casos":28312},{"fin":"2021-01-03","lineas":[793501,414792,345304,208895,514201,440130,296806],"casos":30554},{"fin":"2021-01-10","lineas":[1230497,572455,495440,255762,635633,600656,418520],"casos":44576},{"fin":"2021-01-17","lineas":[1844955,692077,687343,345374,689441,679851,653041],"casos":44445},{"fin":"2021-01-24","lineas":[1866589,697286,695557,357878,671812,638035,647143],"casos":38946},{"fin":"2021-01-31","lineas":[1813160,664532,690081,302375,666304,631381,563622],"casos":32976},{"fin":"2021-02-07","lineas":[1358152,605952,535106,266094,644520,588468,499956],"casos":22040},{"fin":"2021-02-14","lineas":[1383871,630804,564695,270697,676015,634987,506073],"casos":20558},{"fin":"2021-02-21","lineas":[1403552,637513,568250,278592,686331,641793,475945],"casos":16965},{"fin":"2021-02-28","lineas":[1438038,652772,588289,285615,701118,656231,505245],"casos":17424},{"fin":"2021-03-07","lineas":[1453932,664990,620559,292715,720839,676419,478268],"casos":16514},{"fin":"2021-03-14","lineas":[1481270,669792,622184,283234,718540,680756,480199],"casos":13170},{"fin":"2021-03-21","lineas":[1398416,648863,610084,284901,708589,649231,472854],"casos":10922},{"fin":"2021-03-28","lineas":[1536379,697259,643804,291705,747813,685687,516882],"casos":10731},{"fin":"2021-04-04","lineas":[1249165,637154,557416,256499,642599,593605,446583],"casos":7239},{"fin":"2021-04-11","lineas":[1531601,735765,660045,305767,743816,683991,533223],"casos":9166},{"fin":"2021-04-18","lineas":[1566195,699783,663746,278204,744039,693932,533049],"casos":7866},{"fin":"2021-04-25","lineas":[1552556,698038,665574,261146,757205,682816,521159],"casos":6579},{"fin":"2021-05-02","lineas":[1565432,705980,671037,316814,776819,718359,533965],"casos":5417},{"fin":"2021-05-09","lineas":[1613461,744007,699991,335399,870055,730351,550656],"casos":4273},{"fin":"2021-05-16","lineas":[1593832,743456,705006,335126,871373,696095,564607],"casos":3615},{"fin":"2021-05-23","lineas":[1698266,779826,714620,338028,920339,733027,585490],"casos":3670},{"fin":"2021-05-30","lineas":[1699269,772110,711714,333708,922687,734732,632081],"casos":3886},{"fin":"2021-06-06","lineas":[1729423,784184,720582,350974,930609,734858,622710],"casos":4025},{"fin":"2021-06-13","lineas":[1730819,787613,735035,392117,939896,748395,621086],"casos":5215},{"fin":"2021-06-20","lineas":[1783054,819506,765814,415724,965974,787919,639257],"casos":6385},{"fin":"2021-06-27","lineas":[1724859,804150,740354,378312,975264,752789,620076],"casos":9703},{"fin":"2021-07-04","lineas":[1760776,826121,754042,413520,1017842,768123,630383],"casos":13448},{"fin":"2021-07-11","lineas":[1771511,816750,759830,433292,1020463,855222,534974],"casos":21454},{"fin":"2021-07-18","lineas":[1757263,814895,748123,423925,1012019,785077,520628],"casos":28274},{"fin":"2021-07-25","lineas":[1688308,788437,706042,419041,1004523,784406,587375],"casos":34051},{"fin":"2021-08-01","lineas":[1674941,788562,700116,405064,983148,811345,611082],"casos":35847},{"fin":"2021-08-08","lineas":[1680975,804397,685340,415304,1007491,751266,610728],"casos":34103},{"fin":"2021-08-15","lineas":[1704726,792217,706476,433652,1011253,748755,618953],"casos":31698},{"fin":"2021-08-22","lineas":[1663374,786646,686403,438009,1009290,737451,613883],"casos":25023},{"fin":"2021-08-29","lineas":[1705655,814608,707280,449844,1034491,754022,624663],"casos":21745},{"fin":"2021-09-05","lineas":[1754217,842436,734441,454411,1078995,790996,660313],"casos":16974},{"fin":"2021-09-12","lineas":[1726035,858157,767498,465796,1097656,833069,668782],"casos":13742},{"fin":"2021-09-19","lineas":[1574819,767549,690187,400132,995880,756480,627815],"casos":10610},{"fin":"2021-09-26","lineas":[1828643,865002,756871,464452,1132746,878156,676758],"casos":11427},{"fin":"2021-10-03","lineas":[1922123,894318,785896,458144,1153749,872846,678356],"casos":7539},{"fin":"2021-10-10","lineas":[1908606,918907,789468,489570,1167821,839978,740912],"casos":5896},{"fin":"2021-10-17","lineas":[1922718,917315,810001,502326,1188955,870755,749718],"casos":4705},{"fin":"2021-10-24","lineas":[1985277,929873,805882,511750,1202574,855411,795101],"casos":4024},{"fin":"2021-10-31","lineas":[2090845,953180,820306,510693,1242972,892855,848890],"casos":3415},{"fin":"2021-11-07","lineas":[1894735,896788,771485,476216,1172751,824356,764727],"casos":2941},{"fin":"2021-11-14","lineas":[2128752,1015497,870519,502713,1267811,923171,817140],"casos":3023},{"fin":"2021-11-21","lineas":[1924138,940093,801686,464659,1190069,871670,731488],"casos":2777},{"fin":"2021-11-28","lineas":[2048029,977749,838174,498688,1271525,919334,732861],"casos":2756},{"fin":"2021-12-05","lineas":[2165567,992881,876062,525129,1323045,987399,780672],"casos":2357},{"fin":"2021-12-12","lineas":[2136347,1023551,884669,537846,1329940,891298,743392],"casos":2137},{"fin":"2021-12-19","lineas":[2268778,1067149,947509,532605,1360804,982504,813675],"casos":2303},{"fin":"2021-12-26","lineas":[1724173,848997,766699,461638,1090887,782171,712037],"casos":4910}],"calendario":{"diasHabiles":475,"diasFin":190,"mediaHabiles":794254.4547368421,"mediaFin":504572.2052631579},"modelo":{"nEntrena":70,"inicioEntrena":"2020-03-15","finEntrena":"2021-07-11","beta":[1876.3756841538852,0.9471365197843896,-218.39297985339718],"prueba":[{"fin":"2021-07-18","observado":28274,"persistencia":21454,"historial":21214.738183039797,"completo":20843.94407585079},{"fin":"2021-07-25","observado":34051,"persistencia":28274,"historial":27657.082317996144,"completo":27331.830688175014},{"fin":"2021-08-01","observado":35847,"persistencia":34051,"historial":33114.182327914445,"completo":32821.739257895184},{"fin":"2021-08-08","observado":34103,"persistencia":35847,"historial":34810.729258468935,"completo":34523.642501831906},{"fin":"2021-08-15","observado":31698,"persistencia":34103,"historial":33163.30284038039,"completo":32875.93280845104},{"fin":"2021-08-22","observado":25023,"persistencia":31698,"historial":30891.47913883053,"completo":30584.849932906076},{"fin":"2021-08-29","observado":21745,"persistencia":25023,"historial":24586.10566363499,"completo":24280.39825328188},{"fin":"2021-09-05","observado":16974,"persistencia":21745,"historial":21489.62412780113,"completo":21141.72310431059},{"fin":"2021-09-12","observado":13742,"persistencia":16974,"historial":16982.817109050877,"completo":16573.74262327921},{"fin":"2021-09-19","observado":10610,"persistencia":13742,"historial":13929.788334244582,"completo":13490.499516062577},{"fin":"2021-09-26","observado":11427,"persistencia":10610,"historial":10971.222083411256,"completo":10656.00590540968},{"fin":"2021-10-03","observado":7539,"persistencia":11427,"historial":11742.980904270396,"completo":11257.337091946629},{"fin":"2021-10-10","observado":5896,"persistencia":7539,"historial":8070.27797220144,"completo":7539.315052332871},{"fin":"2021-10-17","observado":4705,"persistencia":5896,"historial":6518.258703325592,"completo":5963.551508946887},{"fin":"2021-10-24","observado":4024,"persistencia":4705,"historial":5393.2100428075555,"completo":4812.247383311816},{"fin":"2021-10-31","observado":3415,"persistencia":4024,"historial":4749.92025455165,"completo":4140.149212398437},{"fin":"2021-11-07","observado":2941,"persistencia":3415,"historial":4174.643483556281,"completo":3503.5311312783547},{"fin":"2021-11-14","observado":3023,"persistencia":2941,"historial":3726.8911199244176,"completo":3176.600866063989},{"fin":"2021-11-21","observado":2777,"persistencia":3023,"historial":3804.3503895822505,"completo":3096.03051909843},{"fin":"2021-11-28","observado":2756,"persistencia":2777,"historial":3571.9725806087517,"completo":2994.463830507244},{"fin":"2021-12-05","observado":2357,"persistencia":2756,"historial":3552.1354505744293,"completo":2895.3940599950647},{"fin":"2021-12-12","observado":2137,"persistencia":2357,"historial":3175.229979922291,"completo":2437.9052787074143},{"fin":"2021-12-19","observado":2303,"persistencia":2137,"historial":2967.4124271817636,"completo":2252.1852170814036},{"fin":"2021-12-26","observado":4910,"persistencia":2303,"historial":3124.220216976888,"completo":2316.3786194146824}]}}
+</script>
+<script>
+'use strict';
+function crearEstudio(datos) {
+  const corto = ['Casos', 'Red', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'];
+  const nombre = ['Casos CDMX', 'Red completa', ...Array.from({length: 7}, (_, i) => `Línea ${i + 1}`)];
+  const colorViajes = '#12776d', colorCasos = '#b54d22', colorModelo = '#3759a3';
+  const suma = lista => lista.reduce((acum, valor) => acum + valor, 0);
+  const media = lista => lista.length ? suma(lista) / lista.length : null;
+  const total = semana => suma(semana.lineas);
+  const formatos = new Map();
+  function numero(valor, decimales = 0) {
+    if (!Number.isFinite(valor)) return '—';
+    if (!formatos.has(decimales)) {
+      formatos.set(decimales, new Intl.NumberFormat('es-MX', {
+        minimumFractionDigits: decimales, maximumFractionDigits: decimales
+      }));
+    }
+    return formatos.get(decimales).format(Math.abs(valor) < 0.5 * 10 ** -decimales ? 0 : valor);
+  }
+  const formatosFecha = [true, false].map(conAnio => new Intl.DateTimeFormat('es-MX', {
+    day: 'numeric', month: 'short', ...(conAnio ? {year: 'numeric'} : {}), timeZone: 'UTC'
+  }));
+  function fecha(iso, breve = false) {
+    return formatosFecha[breve ? 1 : 0].format(new Date(iso + 'T00:00:00Z')).replace(/\./g, '');
+  }
+  function desplazar(iso, dias) {
+    const dia = new Date(iso + 'T00:00:00Z');
+    dia.setUTCDate(dia.getUTCDate() + dias);
+    return dia.toISOString().slice(0, 10);
+  }
+  function cuantiles(lista, p) {
+    if (!lista.length) return null;
+    const orden = [...lista].sort((a, b) => a - b);
+    const pos = p * (orden.length - 1), inf = Math.floor(pos);
+    return orden[inf] + (pos - inf) * (orden[Math.ceil(pos)] - orden[inf]);
+  }
+  function filas(semanas, escala = 'nivel') {
+    const niveles = semanas.map(s => ({fin: s.fin, valores: [s.casos, total(s), ...s.lineas]}));
+    if (escala === 'nivel') return niveles;
+    const indice = new Map(niveles.map(s => [s.fin, s]));
+    return niveles.flatMap(s => {
+      const previa = indice.get(desplazar(s.fin, -7));
+      return previa ? [{fin: s.fin, valores: s.valores.map((v, i) => v - previa.valores[i])}] : [];
+    });
+  }
+  function pares(serie, columnaX, columnaY, desfase = 0) {
+    const indice = new Map(serie.map(s => [s.fin, s]));
+    return serie.flatMap(actual => {
+      const previa = indice.get(desplazar(actual.fin, -7 * desfase));
+      return previa ? [{fin: actual.fin, origen: previa.fin, x: previa.valores[columnaX], y: actual.valores[columnaY]}] : [];
+    });
+  }
+  function rangos(valores) {
+    const orden = valores.map((valor, i) => ({valor, i})).sort((a, b) => a.valor - b.valor);
+    const salida = Array(valores.length);
+    for (let i = 0; i < orden.length;) {
+      let j = i + 1;
+      while (j < orden.length && orden[j].valor === orden[i].valor) j++;
+      for (let k = i; k < j; k++) salida[orden[k].i] = (i + j + 1) / 2;
+      i = j;
+    }
+    return salida;
+  }
+  function correlacion(x, y, metodo = 'pearson') {
+    if (x.length < 3 || x.length !== y.length) return null;
+    if (metodo === 'spearman') { x = rangos(x); y = rangos(y); }
+    const mx = media(x), my = media(y);
+    let xx = 0, yy = 0, xy = 0;
+    for (let i = 0; i < x.length; i++) {
+      const dx = x[i] - mx, dy = y[i] - my;
+      xx += dx * dx; yy += dy * dy; xy += dx * dy;
+    }
+    return xx && yy ? Math.max(-1, Math.min(1, xy / Math.sqrt(xx * yy))) : null;
+  }
+  function matriz(serie, metodo) {
+    const columnas = nombre.map((_, i) => serie.map(s => s.valores[i]));
+    return columnas.map(x => columnas.map(y => correlacion(x, y, metodo)));
+  }
+  function metricas(prueba, clave) {
+    const errores = prueba.map(f => f[clave] - f.observado);
+    const mse = media(errores.map(e => e ** 2)), promedio = media(prueba.map(f => f.observado));
+    const variacion = media(prueba.map(f => (f.observado - promedio) ** 2));
+    const maximo = errores.reduce((mejor, e, i) => Math.abs(e) > Math.abs(errores[mejor]) ? i : mejor, 0);
+    return {mae: media(errores.map(Math.abs)), rmse: Math.sqrt(mse), r2: variacion ? 1 - mse / variacion : null,
+      sesgo: media(errores), peor: prueba[maximo], errorMax: errores[maximo]};
+  }
+  function tono(r) {
+    if (!Number.isFinite(r)) return 'background:#f1f3f2;color:#4e5f5d';
+    const fondo = [248,249,246], extremo = r < 0 ? [100,62,137] : [12,104,96];
+    const t = Math.abs(r), rgb = fondo.map((v, i) => Math.round(v + (extremo[i] - v) * t));
+    const lum = rgb.map(c => { const u = c / 255; return u <= .04045 ? u / 12.92 : ((u + .055) / 1.055) ** 2.4; });
+    const l = .2126 * lum[0] + .7152 * lum[1] + .0722 * lum[2];
+    return `background:rgb(${rgb.join(',')});color:${l < .18 ? '#fff' : '#101c1a'}`;
+  }
+  function tabla(encabezados, cuerpo, titulo = '') {
+    return `<div class="tabla-scroll"><table>${titulo ? `<caption>${titulo}</caption>` : ''}<thead><tr>${encabezados.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${cuerpo.map(f => `<tr><th scope="row">${f[0]}</th>${f.slice(1).map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  function resumenMatriz(contenedor, detalle, serie, metodo, estado) {
+    const valores = matriz(serie, metodo);
+    const etiqueta = metodo === 'spearman' ? 'ρ de Spearman' : 'r de Pearson';
+    contenedor.innerHTML = `<table class="heat"><caption class="sr">Correlación de la misma semana. ${serie.length} pares por celda.</caption><thead><tr><th scope="col"><span class="sr">Variable</span></th>${corto.map((t, i) => `<th scope="col"><abbr title="${nombre[i]}">${t}</abbr></th>`).join('')}</tr></thead><tbody>${valores.map((r, i) => `<tr><th scope="row"><abbr title="${nombre[i]}">${corto[i]}</abbr></th>${r.map((v, j) => `<td><button type="button" data-i="${i}" data-j="${j}" style="${tono(v)}" aria-label="${nombre[i]} y ${nombre[j]}, ${etiqueta} ${numero(v, 3)}">${numero(v, 2)}</button></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    function seleccionar(i, j, enfocar = false) {
+      estado.i = i; estado.j = j;
+      contenedor.querySelectorAll('button').forEach(b => {
+        const activo = Number(b.dataset.i) === i && Number(b.dataset.j) === j;
+        b.setAttribute('aria-pressed', String(activo)); b.tabIndex = activo ? 0 : -1;
+        if (activo && enfocar) b.focus();
+      });
+      const valor = valores[i][j];
+      let nota = i === j ? 'La diagonal compara una serie consigo misma.' : '';
+      if ((i === 1 && j > 1) || (j === 1 && i > 1)) nota = 'El total de la red incluye los viajes de esta línea.';
+      if (valor === null) nota = 'Se requieren al menos tres pares y variación en ambas series.';
+      detalle.textContent = `${nombre[i]} × ${nombre[j]} · ${etiqueta} = ${numero(valor, 3)} · ${numero(serie.length)} pares. ${nota}`;
+    }
+    contenedor.onclick = e => {
+      const b = e.target.closest('button');
+      if (b) seleccionar(Number(b.dataset.i), Number(b.dataset.j));
+    };
+    contenedor.onkeydown = e => {
+      const deltas = {ArrowUp: [-1,0], ArrowDown: [1,0], ArrowLeft: [0,-1], ArrowRight: [0,1]};
+      if (!e.target.closest('button') || !deltas[e.key]) return;
+      e.preventDefault(); e.stopPropagation();
+      const [di, dj] = deltas[e.key];
+      seleccionar(Math.max(0, Math.min(8, estado.i + di)), Math.max(0, Math.min(8, estado.j + dj)), true);
+    };
+    seleccionar(estado.i, estado.j);
+  }
+  function abreviar(v) {
+    const a = Math.abs(v);
+    if (a >= 1e6) return numero(v / 1e6, a % 1e6 === 0 ? 0 : 1) + ' M';
+    if (a >= 1e3) return numero(v / 1e3, a % 1e3 === 0 ? 0 : 1) + ' mil';
+    return numero(v);
+  }
+  function lineaTemporal(fechas, series, titulo, activo = null) {
+    if (!fechas.length) return '<p class="vacio">El intervalo seleccionado no contiene semanas completas.</p>';
+    const W = 720, H = 204, L = 72, R = 32, T = 15, B = 34;
+    const max = Math.max(1, ...series.flatMap(s => s.valores));
+    const pasoBase = 10 ** Math.floor(Math.log10(max / 3));
+    const paso = Math.ceil(max / (3 * pasoBase)) * pasoBase, techo = 3 * paso;
+    const x = i => fechas.length === 1 ? (W + L - R) / 2 : L + i * (W - L - R) / (fechas.length - 1);
+    const y = v => H - B - v / techo * (H - B - T);
+    const cuadricula = [0, 1, 2, 3].map(k => `<line class="guia" x1="${L}" x2="${W - R}" y1="${y(k * paso)}" y2="${y(k * paso)}"/><text class="eje" x="${L - 8}" y="${y(k * paso) + 5}" text-anchor="end">${abreviar(k * paso)}</text>`).join('');
+    const ticks = [...new Set([0, Math.floor((fechas.length - 1) / 2), fechas.length - 1])];
+    const fechasEje = ticks.map(i => `<text class="eje" x="${x(i)}" y="${H - 6}" text-anchor="${fechas.length === 1 ? 'middle' : i === 0 ? 'start' : i === fechas.length - 1 ? 'end' : 'middle'}">${fecha(fechas[i])}</text>`).join('');
+    const caminos = series.map(s => {
+      const puntos = s.valores.map((v, i) => `${x(i).toFixed(2)},${y(v).toFixed(2)}`).join(' ');
+      const elegido = activo ?? (fechas.length === 1 ? 0 : null);
+      const marca = elegido === null ? '' : `<circle cx="${x(elegido)}" cy="${y(s.valores[elegido])}" r="4.5" fill="${s.color}" stroke="white" stroke-width="1.7"/>`;
+      return `<polyline fill="none" stroke="${s.color}" stroke-width="3" ${s.discontinua ? 'stroke-dasharray="7 4"' : ''} stroke-linejoin="round" points="${puntos}"/>${marca}`;
+    }).join('');
+    const cursor = activo === null ? '' : `<line x1="${x(activo)}" x2="${x(activo)}" y1="${T}" y2="${H - B}" stroke="#718884" stroke-dasharray="3 4"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${titulo}">${cuadricula}${fechasEje}${cursor}${caminos}</svg>`;
+  }
+  function dispersion(puntos, etiquetaX, etiquetaY) {
+    if (!puntos.length) return '<p class="vacio">Amplía el intervalo o reduce el desfase para obtener pares.</p>';
+    const W = 660, H = 288, L = 78, R = 35, T = 35, B = 54;
+    function dominio(v) {
+      let min = Math.min(...v), max = Math.max(...v);
+      const margen = (max - min) * .06 || Math.max(1, Math.abs(min) * .05);
+      return [min - margen, max + margen];
+    }
+    const [x0, x1] = dominio(puntos.map(p => p.x)), [y0, y1] = dominio(puntos.map(p => p.y));
+    const x = v => L + (v - x0) / (x1 - x0) * (W - L - R);
+    const y = v => H - B - (v - y0) / (y1 - y0) * (H - B - T);
+    const gridas = [0, .5, 1].map(k => {
+      const xv = x0 + k * (x1 - x0), yv = y0 + k * (y1 - y0);
+      return `<line class="guia" x1="${L}" x2="${W - R}" y1="${y(yv)}" y2="${y(yv)}"/><text class="eje" x="${L - 8}" y="${y(yv) + 5}" text-anchor="end">${abreviar(yv)}</text><text class="eje" x="${x(xv)}" y="${H - B + 21}" text-anchor="middle">${abreviar(xv)}</text>`;
+    }).join('');
+    const puntosSvg = puntos.map(p => `<circle cx="${x(p.x).toFixed(2)}" cy="${y(p.y).toFixed(2)}" r="4.5" fill="${colorViajes}" fill-opacity=".68"><title>Viajes: ${numero(p.x)} (${fecha(p.origen)}). Casos: ${numero(p.y)} (${fecha(p.fin)}).</title></circle>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${etiquetaY} en función de ${etiquetaX}">${gridas}<text class="rotulo" x="${L}" y="20">${etiquetaY}</text>${puntosSvg}<text class="rotulo" x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${etiquetaX}</text></svg>`;
+  }
+  return {datos, corto, nombre, colorViajes, colorCasos, colorModelo, suma, media, total, numero, fecha,
+    desplazar, cuantiles, filas, pares, correlacion, matriz, metricas, tabla, resumenMatriz, lineaTemporal, dispersion};
+}
+
+function iniciarDashboard(E) {
+  const $ = id => document.getElementById(id);
+  const {datos, numero:n, fecha, suma, total, media, cuantiles, tabla, lineaTemporal} = E;
+  const semanas = datos.semanas, ult = semanas.length-1, estado = {i:0,j:1};
+  let seleccion = [], niveles = [], serieAsociacion = [], columna = 1;
+  const opciones = semanas.map((s,i) => `<option value="${i}">${fecha(s.fin)}</option>`).join('');
+  $('desde').innerHTML = opciones; $('hasta').innerHTML = opciones; $('hasta').value = String(ult);
+  $('linea').innerHTML = E.nombre.slice(1).map((t,i)=>`<option value="${i+1}">${t}</option>`).join('');
+  function actualizarSeries() {
+    const i = Number($('semDash').value), fechas = seleccion.map(s => s.fin);
+    const viajes = niveles.map(r=>r.valores[columna]), casos = seleccion.map(s=>s.casos);
+    $('nomVia').textContent = `Viajes · ${E.nombre[columna]}`;
+    $('plotVia').innerHTML = lineaTemporal(fechas,[{valores:viajes,color:E.colorViajes}],$('nomVia').textContent,i);
+    $('plotCas').innerHTML = lineaTemporal(fechas,[{valores:casos,color:E.colorCasos}],'Casos semanales en la CDMX',i);
+    $('valorDash').textContent = `${fecha(fechas[i])} · ${n(viajes[i])} viajes (${E.nombre[columna]}) · ${n(casos[i])} casos (CDMX).`;
+  }
+  function actualizarPares() {
+    const k = Number($('desfase').value), metodo = $('metodo').value, cambio = $('escala').value === 'cambio';
+    const puntos = E.pares(serieAsociacion,columna,0,k);
+    const r = E.correlacion(puntos.map(p=>p.x),puntos.map(p=>p.y),metodo);
+    const x = (cambio ? 'Cambio de viajes' : 'Viajes') + ` · ${E.nombre[columna]}`;
+    const y = (cambio ? 'Cambio de casos' : 'Casos') + ' · CDMX';
+    $('plotPares').innerHTML = E.dispersion(puntos,x,y);
+    const simbolo = metodo === 'pearson' ? 'r de Pearson' : 'ρ de Spearman';
+    $('rPares').textContent = `${simbolo} = ${n(r,3)} · ${n(puntos.length)} pares`;
+    $('notaPares').textContent = `${k ? `Cada punto compara los viajes con los casos de ${k} semana${k>1?'s':''} después.` : 'Cada punto compara viajes y casos de la misma semana.'} ${cambio ? 'Cada cambio resta la semana anterior. ' : ''}Todas las fechas de cada par deben quedar dentro del intervalo.${r === null ? ' Se necesitan al menos tres pares y variación en las dos series para estimar el coeficiente.' : ''}`;
+    $('filasPares').innerHTML = puntos.length ? tabla(['Cierre viajes', x, 'Cierre casos', y],puntos.map(p=>[fecha(p.origen),n(p.x),fecha(p.fin),n(p.y)])) : '<p class="vacio">Sin pares en este intervalo.</p>';
+  }
+  function actualizarAsociacion() {
+    const metodo = $('metodo').value;
+    serieAsociacion = E.filas(seleccion,$('escala').value);
+    E.resumenMatriz($('heatDash'),$('celdaDash'),serieAsociacion,metodo,estado);
+    $('queMetodo').textContent = metodo === 'pearson'
+      ? 'Pearson mide asociación lineal. Un valor cercano a cero puede coexistir con relaciones no lineales o con diferencias entre periodos.'
+      : 'Spearman correlaciona los rangos y promedia los empates. Mide si valores mayores de una variable suelen acompañar valores mayores o menores de otra.';
+    actualizarPares();
+  }
+  function actualizarFiltro(origen) {
+    let inicio = Number($('desde').value), fin = Number($('hasta').value);
+    if (inicio > fin) {
+      if (origen === 'hasta') inicio = fin; else fin = inicio;
+      $('desde').value = String(inicio); $('hasta').value = String(fin);
+    }
+    const anterior = seleccion[Number($('semDash').value)]?.fin;
+    seleccion = semanas.slice(inicio,fin+1);
+    niveles = E.filas(seleccion); columna = Number($('linea').value);
+    if (origen === 'linea') { estado.i = 0; estado.j = columna; }
+    const indice = seleccion.findIndex(s=>s.fin === anterior);
+    $('semDash').max = String(seleccion.length-1); $('semDash').value = String(Math.max(0,indice));
+    $('semDash').disabled = seleccion.length === 1;
+    $('rango').textContent = `Del lunes ${fecha(E.desplazar(seleccion[0].fin,-6))} al domingo ${fecha(seleccion.at(-1).fin)}. Los filtros usan semanas completas.`;
+    const viajes = niveles.map(r=>r.valores[columna]), casos = seleccion.map(s=>s.casos);
+    const kpi = (v,t)=>`<div class="metric"><strong>${v}</strong><span>${t}</span></div>`;
+    $('indicadores').innerHTML = kpi(n(seleccion.length),'semanas seleccionadas') + kpi(n(suma(viajes)),`viajes · ${E.nombre[columna]}`) + kpi(n(suma(casos)),'casos · CDMX');
+    $('resumenDash').innerHTML = tabla(['Variable','Mínimo','Mediana','Media','Máximo'], [[`Viajes · ${E.nombre[columna]}`,viajes],['Casos · CDMX',casos]].map(([titulo,serie])=>[titulo,n(Math.min(...serie)),n(cuantiles(serie,.5),1),n(media(serie),1),n(Math.max(...serie))]));
+    $('tablaDash').innerHTML = tabla(['Domingo de cierre',`Viajes · ${E.nombre[columna]}`,'Casos · CDMX'],seleccion.map((s,i)=>[fecha(s.fin),n(viajes[i]),n(s.casos)]));
+    actualizarSeries(); actualizarAsociacion();
+  }
+  for (const id of ['desde','hasta','linea']) $(id).addEventListener('change',()=>actualizarFiltro(id));
+  for (const id of ['escala','metodo']) $(id).addEventListener('change',actualizarAsociacion);
+  $('desfase').addEventListener('change',actualizarPares);
+  $('semDash').addEventListener('input',actualizarSeries);
+  $('restablecer').addEventListener('click',()=>{
+    $('desde').value = '0'; $('hasta').value = String(ult); $('linea').value = '1';
+    $('escala').value = 'nivel'; $('metodo').value = 'pearson'; $('desfase').value = '0';
+    seleccion=[]; actualizarFiltro('linea');
+  });
+  $('descargar').addEventListener('click',()=>{
+    const csv = ['domingo_cierre,ambito,viajes,casos_cdmx',...niveles.map(r=>[r.fin,E.nombre[columna],r.valores[columna],r.valores[0]].join(','))].join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\uFEFF',csv,'\r\n'],{type:'text/csv;charset=utf-8'}));
+    const a = document.createElement('a'); a.href = url;
+    a.download = `metrobus_${columna===1?'red':'L'+(columna-1)}_${seleccion[0].fin}_${seleccion.at(-1).fin}.csv`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  actualizarFiltro('inicio');
+}
+
+iniciarDashboard(crearEstudio(JSON.parse(document.getElementById('datos-estudio').textContent)));
+</script>
+</body>
+</html>
