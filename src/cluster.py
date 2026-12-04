@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -57,7 +58,10 @@ def driver(master, salida):
             antes = esperar(trabajando)
             (salida / "en_ejecucion").touch()
             resultado = futuro.result(timeout=240)
-        despues = esperar(lambda: [x["id"] for x in ejecutores()] if len(ejecutores()) == 1 else None)
+        def superviviente():
+            activos = [x["id"] for x in ejecutores()]
+            return activos if len(activos) == 1 else None
+        despues = esperar(superviviente)
         if resultado != ref:
             raise ValueError("Resultado incompleto tras la pérdida del worker")
         guardar_json(salida/"cluster.json", {"master": master, "activos_con_tarea_antes": antes,
@@ -80,6 +84,16 @@ def detener(proceso):
         except psutil.NoSuchProcess: pass
 
 
+def retirar_worker(worker):
+    # En POSIX, la JVM y sus ejecutores tienen un grupo exclusivo de este ensayo.
+    # Detenerlos juntos impide que el worker relance un ejecutor durante su retirada.
+    if os.name == "posix":
+        os.killpg(worker.pid, signal.SIGKILL)
+        worker.wait(timeout=10)
+    else:
+        detener(worker)
+
+
 def ensayo(modo):
     salida = RAIZ/"build/resultados"
     salida.mkdir(parents=True, exist_ok=True)
@@ -90,7 +104,7 @@ def ensayo(modo):
         env = dict(os.environ, SPARK_LOCAL_IP="127.0.0.1", SPARK_DAEMON_MEMORY="512m",
                    SPARK_MASTER_OPTS="-Dspark.worker.timeout=15")
         def lanzar(cmd):
-            proc = subprocess.Popen(cmd, stdout=log, stderr=log, env=env)
+            proc = subprocess.Popen(cmd, stdout=log, stderr=log, env=env, start_new_session=os.name=="posix")
             procesos.append(proc)
             return proc
         try:
@@ -117,7 +131,7 @@ def ensayo(modo):
             if modo == "compose":
                 subprocess.run([*COMPOSE,"stop","worker-b"], check=True)
             else:
-                detener(worker)
+                retirar_worker(worker)
             if trabajo.wait(timeout=300):
                 raise RuntimeError("Falló el driver. Consulte build/resultados/cluster.log")
         finally:

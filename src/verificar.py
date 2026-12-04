@@ -19,7 +19,7 @@ def verificar(fase, salida, cluster, corpus, llm):
     commit = subprocess.check_output(["git","rev-parse","HEAD"],cwd=RAIZ,text=True).strip()
     arbol = subprocess.check_output(["git","rev-parse",commit+"^{tree}"],cwd=RAIZ,text=True).strip()
     reporte = {"arbol_git":arbol, "fase":fase, "commit_local":commit, "inicio_utc":datetime.now(timezone.utc).isoformat(),
-               "cluster":cluster,"pasos":[]}
+               "cluster":cluster,"completa":False,"pasos":[]}
     env = {**os.environ,"PYTHONHASHSEED":"42","OPENBLAS_NUM_THREADS":"1","OMP_NUM_THREADS":"1",
            "SPARK_LOCAL_IP":"127.0.0.1"}
     with tempfile.TemporaryDirectory(prefix="metro-aula-") as tmp:
@@ -37,7 +37,11 @@ def verificar(fase, salida, cluster, corpus, llm):
             guardar_json(salida/"verificacion.json",reporte)
             print(f"Fase {fase} · {nombre} · retorno {proceso.returncode}", flush=True)
             if proceso.returncode:
-                raise RuntimeError(log.read_text(errors="replace")[-2200:])
+                for detalle in (raiz / "build").rglob("*.log"):
+                    destino = salida / "diagnostico" / detalle.relative_to(raiz / "build")
+                    destino.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(detalle, destino)
+                raise RuntimeError(f"Falló {nombre}. Evidencia en {salida}.\n" + log.read_text(errors="replace")[-2200:])
         pruebas = ["tests/test_datos.py"]
         if fase >= 2: pruebas.append("tests/test_etl.py")
         if fase >= 4: pruebas.append("tests/test_modelos.py")

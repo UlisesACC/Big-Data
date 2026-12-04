@@ -17,7 +17,8 @@ def resumir(endpoint, modelo, entrada, salida, libre=False):
     datos = pd.read_csv(entrada).query("bloque == 'prueba'").set_index("modelo")
     valores = {k:f"{datos.loc[k,'wape']*100:.2f}" for k in ["r7","r1"]}
     hechos = f"Mismo día de la semana anterior: WAPE {valores['r7']} %. Día inmediato anterior: WAPE {valores['r1']} %."
-    mensaje = ("Redacta en español un resumen de dos frases para la clase de Big Data. "
+    extension = "dos frases" if libre else "una frase"
+    mensaje = (f"Redacta en español un resumen de {extension} para la clase de Big Data. "
                "Compara los errores de demanda del Metrobús en la prueba. Una cifra menor de WAPE "
                "significa menor error absoluto ponderado. Conserva exactamente estos porcentajes y "
                "su referencia. Usa solo estos hechos, sin sugerir causas ni intervenciones. " + hechos)

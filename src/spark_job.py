@@ -23,6 +23,8 @@ def sesion(master="local[2]", app="Metrobus ESCOM"):
     return (SparkSession.builder.master(master).appName(app)
             .config("spark.driver.host", host).config("spark.driver.bindAddress", "0.0.0.0" if host != "127.0.0.1" else host)
             .config("spark.ui.port", "4050").config("spark.executor.memory", "512m")
+            .config("spark.executor.heartbeatInterval", "5s").config("spark.network.timeout", "45s")
+            .config("spark.network.timeoutInterval", "5s")
             .config("spark.executor.cores", "1").config("spark.cores.max", "2")
             .config("spark.sql.shuffle.partitions", "4").getOrCreate())
 
