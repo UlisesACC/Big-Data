@@ -1,6 +1,36 @@
 # Metrobús y COVID-19 en la Ciudad de México
 ## Informe de datos y plan de trabajo aplicado · Big Data, ESCOM–IPN
 
+## Entrega implementada para ESCOM
+
+### Alcance
+
+La pregunta sanitaria se refiere a COVID-19 confirmado por fecha de ingreso y entidad de la unidad médica. El periodo analítico va del 2 de marzo de 2020 al 31 de diciembre de 2021. Se estudia si los viajes rezagados agregan información predictiva una vez conocido el historial de casos. Las fuentes no identifican quién viajó o dónde adquirió la infección. Una segunda pregunta, independiente de ese vínculo sanitario, examina si la demanda de cada línea puede anticiparse para priorizar una revisión de servicio.
+
+### Análisis y diseño
+
+El histórico completo aporta 54 376 filas línea–día de movilidad y 708 fechas de salud. El 31.68 % de las afluencias son nulas y todas preceden al primer dato de su línea. Se conservan el extremo de L1 y la precisión de L4. El cruce utiliza 4 690 observaciones de movilidad y 670 fechas pareadas. El calendario completo aporta 95 semanas y descarta los cinco días posteriores al último domingo. Hay 473 139 585 viajes y 1 145 931 casos en las semanas conservadas. La mediana de casos es 7 723 y el máximo, 44 576. Pearson red–casos es 0.0075, con 0.100 en 2020 y −0.444 en 2021. Para rangos, Spearman es −0.0824 en todo el periodo. Tanto el signo como la magnitud dependen del periodo y de cómo se mide la asociación. [Distribuciones y cobertura](practicas/02_principios/README.md) · [Matrices y diagnóstico del error](practicas/07_analitica_empresarial/README.md)
+
+El flujo mantiene tres unidades de análisis distintas y separa casos de línea–día hasta sumar la movilidad de ciudad. Las variables de H1 y H2 se construyen con información anterior al domingo objetivo. H3 usa línea, día de semana y viajes observados antes del día objetivo. Se ajustan transformaciones dentro de cada bloque, se preserva el orden temporal y se selecciona la regla de H3 en desarrollo. La fecha de publicación histórica de cada observación no está disponible, por lo que la evaluación supone disponibilidad de los rezagos. [Arquitectura y linaje](docs/arquitectura.md)
+
+### Implementación y resultados
+
+| Pregunta | Unidad, diseño y métrica | Resultado fuera de muestra | Lectura para la evaluación |
+|---|---|---|---|
+| H1. ¿Mejora el pronóstico de casos al añadir movilidad rezagada? | Ciudad–semana. OLS original y extensión bayesiana frente a persistencia. MAE en casos. | OLS obtuvo 2 100.51 frente a 2 194.75 de persistencia, pero solo ganó en 1 de 3 bloques previos y en 11 de 24 semanas de prueba. La extensión bayesiana dio MAE 2 105.27 e intervalo creíble de 95 % de −861.77 a 431.10 casos por millón de viajes. | El historial de casos sigue siendo la referencia. El intervalo admite asociaciones de ambos signos y la evaluación muestra sensibilidad al periodo. |
+| H2. ¿Subirán los casos la semana siguiente? | Ciudad–semana. Naive Bayes gaussiano, mayoría y dirección previa. F1, precisión, sensibilidad y AP. | De siete alzas, tanto Naive Bayes como repetir dirección detectaron cuatro. Hubo 11 falsas alarmas en Naive Bayes y tres al repetir dirección. F1 de 0.364 y 0.571, respectivamente. | Si cada alerta exige una revisión, el coste de ocho falsas alarmas adicionales importa junto con la sensibilidad. |
+| H3. ¿Cuántos viajes habrá mañana en cada línea? | Línea–día. Una y siete jornadas de rezago frente a Ridge. MAE, RMSE, WAPE y sesgo. | En 1 176 observaciones, el rezago semanal dio MAE 9 639.63 y WAPE 7.07 %. Ridge obtuvo 12 577.48 y 9.23 %, aunque tuvo menor RMSE. | Para la pérdida absoluta elegida en desarrollo se conserva el rezago semanal. L1 concentra los errores absolutos grandes. |
+
+La regla por línea y día usa percentiles aprendidos en entrenamiento. Recomienda como máximo una revisión diaria y señaló 167 de 168 días. Sin datos de capacidad, flota o carga por unidad no se puede estimar el beneficio de desplegar vehículos. La práctica de sentimiento estudia la transferencia entre dominios de reseñas públicas. El resumen con LLM conserva la respuesta libre rechazada y una formulación controlada cuya atribución de cifras se verificó. [Resultados bayesianos y de clasificación](practicas/05_bayesiano/README.md) · [Regla y resultados por día](practicas/07_analitica_empresarial/README.md) · [Sentimiento](practicas/06_sentimiento/README.md)
+
+Se materializó un lago Parquet consultado por DuckDB y Spark SQL. El clúster Compose terminó el trabajo tras perder un worker que tenía una tarea activa y reprodujo los 665 totales línea–semana de pandas. El benchmark registró 27 mediciones de tiempo, memoria y almacenamiento. Las escalas 10× y 100× son réplicas sintéticas independientes por clave únicamente para probar rendimiento. El tablero de Streamlit y los dos HTML conservan el alcance geográfico de los casos. [Clúster](practicas/03_cluster_nube/README.md) · [Benchmark](practicas/10_benchmark/README.md) · [Tablero y siete indicadores](practicas/08_narrativa_kpis/README.md)
+
+**Material para la defensa.** La matriz curricular reúne las diez prácticas y sus archivos ejecutables. La bitácora identifica la revisión y el resultado de cada fase desde cero, así como los fallos de ejecución o interpretación que se corrigieron. [Mapa tema–archivo](docs/mapa_programa.md) · [Bitácora](docs/verificacion.md) · [Instrucciones desde un clon](README.md)
+
+## Auditoría y plan iniciales conservados
+
+El texto que sigue documenta el estado auditado en la revisión inicial del repositorio y las propuestas formuladas en ese momento. Los pasajes que describen trabajo pendiente pertenecen a ese corte histórico. Las secciones anteriores documentan la implementación posterior.
+
 **Pregunta de investigación.** Al cierre de una semana, ¿conocer la afluencia del Metrobús ayuda a anticipar los casos confirmados que se registrarán en unidades médicas de la CDMX la semana siguiente? La unidad para esta pregunta es la **semana de la ciudad**. Para estudiar la demanda de transporte, la unidad es **una línea en un día**. Cambiar de unidad cambia tanto el tamaño de la muestra como la interpretación.
 
 **Resultado central.** En las 95 semanas completas hubo 473 139 585 viajes y 1 145 931 casos. En las últimas 24 semanas, añadir viajes al historial de casos permitió reducir el error absoluto medio a 2 101 casos, frente a 2 195 al repetir el último conteo. Al repetir la comparación en tres bloques anteriores, la regresión con afluencia obtuvo un error medio de 2 812 casos frente a 2 414 de la referencia. La mejora del último tramo, de 4.3 %, depende del periodo. Para el pronóstico sanitario mantendría la persistencia como referencia operativa. Para el caso de uso de transporte, la regularidad semanal ofrece una señal más clara.

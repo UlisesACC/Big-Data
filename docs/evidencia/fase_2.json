@@ -1,0 +1,35 @@
+{
+  "fase": 2,
+  "commit_local": "0c2a64c10f16dd23a6e8a69d55f079f375b3a02b",
+  "inicio_utc": "2026-12-04T03:09:06.443881+00:00",
+  "cluster": "local",
+  "pasos": [
+    {
+      "paso": "pytest",
+      "retorno": 0,
+      "segundos": 0.936
+    },
+    {
+      "paso": "notebooks",
+      "retorno": 0,
+      "segundos": 9.306
+    },
+    {
+      "paso": "calidad",
+      "retorno": 0,
+      "segundos": 0.452
+    },
+    {
+      "paso": "etl",
+      "retorno": 0,
+      "segundos": 0.575
+    },
+    {
+      "paso": "benchmark",
+      "retorno": 0,
+      "segundos": 103.661
+    }
+  ],
+  "completa": true,
+  "arbol_git": "302e53d839229e52892f9ab5d3d7fe3b57786eaa"
+}

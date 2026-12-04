@@ -1,0 +1,15 @@
+# Bitácora de ejecución por fase
+
+Cada fase exporta el árbol Git del proyecto a un directorio temporal vacío, ejecuta los pasos acumulados y guarda el código de retorno y el tiempo de cada paso. Las dependencias se instalan en un entorno fijado y se reutilizan entre fases. Los CSV originales y los notebooks son los del árbol Git. Se regeneran los Parquet, los modelos, los HTML, los agregados y las réplicas que correspondan. La prueba de sentimiento puede reutilizar el ZIP público identificado por SHA-256. La prueba con LLM requiere un servidor de inferencia ya iniciado. [Verificador](../src/verificar.py)
+
+| Fase | Resultado de la ejecución desde cero | Comprobante |
+|---|---|---|
+| 1 · Orden y entorno | Pasaron las tres pruebas de datos. Se ejecutaron el EDA y el estudio con todas sus celdas de código. | [Pasos y tiempos](evidencia/fase_1.json) |
+| 2 · Parquet, DuckDB y benchmark | Pasaron cuatro pruebas, se materializó el lago y se completaron las 27 mediciones. | [Pasos y tiempos](evidencia/fase_2.json) |
+| 3 · Spark y MapReduce | Pasaron los ocho pasos, incluidos el notebook de Spark, el RDD y la recuperación ante pérdida de un worker. Compose se comprobó también en un runner Docker. | [Pasos y tiempos](evidencia/fase_3.json) · [Ensayo Compose](../practicas/03_cluster_nube/evidencia/compose.json) |
+| 4 · Modelos y analítica | Pasaron cinco pruebas y se ejecutaron H1–H3, sentimiento y el resumen libre del LLM. El programa terminó, pero el texto libre omitió una cifra y se rechazó para la presentación. | [Pasos y tiempos](evidencia/fase_4.json) · [Texto y control fallido](../practicas/07_analitica_empresarial/evidencia/primer_borrador_llm.json) |
+| 5 · KPIs y tablero | Pasaron seis pruebas, incluida la interacción de Streamlit. Se generaron los siete KPIs y el resumen controlado conservó ambas cifras y su relación. | [Pasos y tiempos](evidencia/fase_5.json) · [Resumen comprobado](../practicas/07_analitica_empresarial/evidencia/resumen_llm.json) |
+
+**Incidencias resueltas.** La ruta y la instalación en celda del EDA impedían repetirlo en un clon. El EDA pasó a usar el archivo del proyecto, el entorno fijado y la condición de extremos como anotación. En la ejecución inicial de notebooks falló la comunicación del kernel por socket en este entorno; el ejecutor actual usa un proceso IPython nuevo por notebook y comprueba los contadores y salidas. Una ejecución inicial de Spark encontró el módulo `src` solo en el driver. El job ahora distribuye el código Python a los ejecutores mediante `addPyFile`. En sentimiento, separar por todos los caracteres Unicode de fin de línea dividía dos reseñas de IMDb; el lector separa registros por LF. El fallo de generación libre y su corrección permanecen documentados en la práctica 07.
+
+Los JSON conservan las huellas del árbol probado y el commit del checkout de ejecución. El árbol se puede comparar con `git rev-parse 'HEAD^{tree}'` en la revisión correspondiente. Los tiempos varían entre máquinas y entre repeticiones. La evidencia de referencia del benchmark incluye los valores sin redondear. [Repeticiones](../practicas/10_benchmark/evidencia/repeticiones.csv)

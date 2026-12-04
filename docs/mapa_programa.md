@@ -1,0 +1,16 @@
+# Correspondencia con el programa de Big Data de ESCOM–IPN
+
+Licenciatura en Ciencia de Datos, séptimo semestre. Las unidades del programa organizan la defensa. La columna de evidencia distingue lo ejecutado de las alternativas estudiadas solamente en el diseño. La numeración y alcance proceden del [programa oficial de la unidad de aprendizaje, pp. 3–4](https://www.escom.ipn.mx/docs/oferta/uaLCD2020/bigData_LCD2020.pdf).
+
+| Tema y subtemas | Práctica y material para entregar | Evidencia o alcance |
+|---|---|---|
+| 1.1.1–1.1.5. Estructura y fuentes, información, conocimiento, almacenes, evolución y cuatro V | [02 · Principios](../practicas/02_principios/README.md) | [Perfil medido](../practicas/02_principios/evidencia/perfil.json) del volumen y la cobertura real. |
+| 1.2.1–1.2.4. Calidad, aplicaciones, ética, seguridad y datos abiertos | [01 · Gobierno](../practicas/01_gobierno/README.md) y [arquitectura](arquitectura.md) | Diccionario, licencias, controles de acceso por función y [perfil por línea](../practicas/01_gobierno/evidencia/perfil_lineas.csv). |
+| 1.3.1–1.3.4. Disponibilidad, clúster, infraestructura propia y nube | [03 · Clúster y nube](../practicas/03_cluster_nube/README.md) y [Compose](../docker/compose.yaml) | [Pérdida real de un worker](../practicas/03_cluster_nube/evidencia/compose.json), comparación de alternativas y alcance del ensayo. |
+| 2.1.1–2.1.4. Integración, minería/ETL, HDFS/MapReduce y extracción web | [04 · Ingesta](../practicas/04_ingesta_mapreduce/README.md) y [job RDD](../src/spark_job.py) | API CKAN, parsing, Parquet y `reduceByKey` ejecutados. HDFS, crawling y scraping se contrastan en el diseño. |
+| 2.2.1. Análisis bayesiano | [05 · Bayesiano](../practicas/05_bayesiano/README.md) | [Intervalos creíbles](../practicas/05_bayesiano/evidencia/bayes_coef.csv) y [clasificación de alzas](../practicas/05_bayesiano/evidencia/h2.csv). |
+| 2.2.2. Análisis de sentimiento | [06 · Sentimiento](../practicas/06_sentimiento/README.md) | [Transferencia de dominio](../practicas/06_sentimiento/evidencia/sentimiento.json) con corpus público licenciado. |
+| 2.3.1–2.3.5. Reglas de negocio y analítica descriptiva, diagnóstica, predictiva, prescriptiva y cognitiva | [07 · Analítica empresarial](../practicas/07_analitica_empresarial/README.md) | [Pronóstico H3](../practicas/07_analitica_empresarial/evidencia/h3.csv), refuerzos diarios y [narrativa experimental verificada](../practicas/07_analitica_empresarial/evidencia/resumen_llm.json). |
+| 3.1.1–3.1.3. Inteligencia de negocios, KPIs y reportes | [08 · Narrativa y KPIs](../practicas/08_narrativa_kpis/README.md), [Streamlit](../src/tablero.py) y [presentación](../presentacion.html) | Siete indicadores con fórmula, ámbito, frecuencia y filtros. |
+| 3.2.1–3.2.2. Notebooks y motores unificados | [09 · Spark SQL](../practicas/09_motor_unificado/09_spark_sql.ipynb) y [comparación](../practicas/09_motor_unificado/README.md) | Resultado celda a celda y comprobación de equivalencia con pandas. |
+| Integración de 1.1, 1.3 y 3.2. Desempeño y escala | [10 · Benchmark](../practicas/10_benchmark/README.md) | [27 corridas](../practicas/10_benchmark/evidencia/repeticiones.csv), tres motores, tres escalas y hardware documentado. |

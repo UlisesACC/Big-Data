@@ -1,0 +1,65 @@
+{
+  "arbol_git": "add9e433c53a52a0f559d0446f4265185b4150d9",
+  "fase": 4,
+  "commit_local": "1f59be897ee0e36b60519eccb3f7a4ee2ba25733",
+  "inicio_utc": "2026-12-04T18:30:12.445485+00:00",
+  "cluster": "local",
+  "pasos": [
+    {
+      "paso": "pytest",
+      "retorno": 0,
+      "segundos": 2.734
+    },
+    {
+      "paso": "notebooks",
+      "retorno": 0,
+      "segundos": 9.499
+    },
+    {
+      "paso": "calidad",
+      "retorno": 0,
+      "segundos": 0.406
+    },
+    {
+      "paso": "etl",
+      "retorno": 0,
+      "segundos": 0.521
+    },
+    {
+      "paso": "benchmark",
+      "retorno": 0,
+      "segundos": 99.429
+    },
+    {
+      "paso": "mapreduce",
+      "retorno": 0,
+      "segundos": 7.722
+    },
+    {
+      "paso": "motor_unificado",
+      "retorno": 0,
+      "segundos": 15.292
+    },
+    {
+      "paso": "fallo_worker",
+      "retorno": 0,
+      "segundos": 59.311
+    },
+    {
+      "paso": "modelos",
+      "retorno": 0,
+      "segundos": 1.768
+    },
+    {
+      "paso": "sentimiento",
+      "retorno": 0,
+      "segundos": 1.42
+    },
+    {
+      "paso": "resumen_experimental",
+      "retorno": 0,
+      "segundos": 1.67
+    }
+  ],
+  "completa": true
+}
