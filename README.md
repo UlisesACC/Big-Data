@@ -12,7 +12,7 @@ Estudio de la afluencia de las siete líneas y los casos confirmados atendidos e
 | [Presentación](presentacion.html) | Ocho secciones con cobertura, líneas, series, matriz, desfases, regresión e interpretación. Navegación mediante el índice, los botones o las flechas del teclado. |
 | [Dashboard](dashboard.html) | Filtros de semanas y línea, Pearson y Spearman, cambios semanales, comparación con casos posteriores y descarga del intervalo en CSV. |
 | [Notebook](metrobus_covid.ipynb) | Limpieza, cobertura, estadística descriptiva, correlaciones, evaluación cronológica de la regresión y generación de los HTML. |
-| [EDA inicial](main-code%20%281%29.ipynb) | Exploración histórica de la afluencia. |
+| [EDA inicial](01_eda_historico.ipynb) | Exploración histórica de la afluencia. |
 
 Para reproducir el estudio, abre el notebook con Jupyter desde la raíz del repositorio y ejecuta las celdas en orden con Python, pandas, NumPy y Matplotlib. La última celda combina los resultados con las plantillas, el estilo y el código de [web/](web/) y regenera ambos HTML.
 
