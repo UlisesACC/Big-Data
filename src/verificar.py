@@ -17,7 +17,8 @@ def verificar(fase, salida, cluster, corpus, llm):
     salida = salida.resolve()
     salida.mkdir(parents=True, exist_ok=True)
     commit = subprocess.check_output(["git","rev-parse","HEAD"],cwd=RAIZ,text=True).strip()
-    reporte = {"fase":fase, "commit_local":commit, "inicio_utc":datetime.now(timezone.utc).isoformat(),
+    arbol = subprocess.check_output(["git","rev-parse",commit+"^{tree}"],cwd=RAIZ,text=True).strip()
+    reporte = {"arbol_git":arbol, "fase":fase, "commit_local":commit, "inicio_utc":datetime.now(timezone.utc).isoformat(),
                "cluster":cluster,"pasos":[]}
     env = {**os.environ,"PYTHONHASHSEED":"42","OPENBLAS_NUM_THREADS":"1","OMP_NUM_THREADS":"1",
            "SPARK_LOCAL_IP":"127.0.0.1"}
