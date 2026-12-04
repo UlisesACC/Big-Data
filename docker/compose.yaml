@@ -1,0 +1,31 @@
+x-spark: &spark
+  image: metrobus-spark-aula:4.0.1
+  build: .
+  volumes:
+    - ..:/proyecto:ro
+    - ../build/resultados:/proyecto/build/resultados
+  working_dir: /proyecto
+services:
+  master:
+    <<: *spark
+    hostname: master
+    environment:
+      SPARK_DRIVER_HOST: master
+      SPARK_MASTER_OPTS: -Dspark.worker.timeout=15
+    command: ["spark-class","org.apache.spark.deploy.master.Master","--host","master","--port","7077","--webui-port","8080"]
+    ports: ["127.0.0.1:8080:8080"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://master:8080/json/')"]
+      interval: 4s
+      timeout: 3s
+      retries: 20
+  worker-a:
+    <<: *spark
+    hostname: worker-a
+    depends_on: {master: {condition: service_healthy}}
+    command: ["spark-class","org.apache.spark.deploy.worker.Worker","--cores","1","--memory","1g","spark://master:7077"]
+  worker-b:
+    <<: *spark
+    hostname: worker-b
+    depends_on: {master: {condition: service_healthy}}
+    command: ["spark-class","org.apache.spark.deploy.worker.Worker","--cores","1","--memory","1g","spark://master:7077"]
