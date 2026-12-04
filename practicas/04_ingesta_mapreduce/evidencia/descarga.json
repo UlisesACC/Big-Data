@@ -1,0 +1,10 @@
+{
+  "sha256": "470b30c7b4acf2f75f804d48b79cc985907bd33008f07dc048de2c43042c211a",
+  "url": "https://datos.cdmx.gob.mx/dataset/f0ff3759-5c5d-41fb-80cc-2a3c8bbab278/resource/f7943c47-835d-4078-93ea-906f64b72f3b/download/afluenciamb_simple_10_2026.csv",
+  "recurso": "f7943c47-835d-4078-93ea-906f64b72f3b",
+  "fuente": "Secretaría de Movilidad (SEMOVI)",
+  "licencia": "CC-BY-4.0-ESP",
+  "actualizacion_proveedor": "2026-11-19T20:11:08.227992",
+  "consulta_utc": "2026-12-04T02:58:37.587998+00:00",
+  "ficha": "https://datos.cdmx.gob.mx/dataset/afluencia-diaria-de-metrobus-cdmx"
+}

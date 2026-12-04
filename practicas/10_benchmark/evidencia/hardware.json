@@ -1,0 +1,17 @@
+{
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "logicos_visibles": 9,
+  "ram_sistema_bytes": 10451402752,
+  "plataforma": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "versiones": {
+    "pandas": "2.2.3",
+    "duckdb": "1.3.2",
+    "pyarrow": "20.0.0",
+    "pyspark": "4.0.1",
+    "psutil": "7.2.2"
+  },
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+  "modo_spark": "local[2]",
+  "muestreo_rss_s": 0.05
+}

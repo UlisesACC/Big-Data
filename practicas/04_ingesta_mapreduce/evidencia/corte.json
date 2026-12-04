@@ -1,0 +1,37 @@
+{
+  "version": "dd02cb7fc230646ee874e25c128907a82aa08224bc9c4f45af40ea9d527fa6ee",
+  "fuentes": [
+    {
+      "tabla": "movilidad",
+      "archivo": "afluencia_metrobus.csv",
+      "sha256": "cbc2a76e0cc313f7f6c6491785b55819c90cee7e31b05d2249f003868a322302",
+      "bytes": 2391661,
+      "procedencia": "https://datos.cdmx.gob.mx/dataset/afluencia-diaria-de-metrobus-cdmx"
+    },
+    {
+      "tabla": "salud",
+      "archivo": "covid19_cdmx.csv",
+      "sha256": "e119966ce88a29c1ac6d3b16f4e42a494454006a4123d3132dff05d6e930c84f",
+      "bytes": 11013,
+      "procedencia": "https://github.com/mexicovid19/Mexico-datos/blob/a31057626f6a82e79f1070c5d45267d0d5eed602/datos_abiertos/series_de_tiempo/nuevos/covid19_mex_confirmados.csv"
+    }
+  ],
+  "transformacion_sha256": "732df1bd93c1c08d31a7bf52f67cea17cb9aef47c7662050f1321d7803cf08d7fbc5b6d37ad14a54821805e05675cae7819ff8ad652054cd28a43c3990a9a077",
+  "salidas": {
+    "movilidad": {
+      "filas": 54376,
+      "bytes": 552397,
+      "sha256": "4b49795131a6d7b540eef5ccd417b1b46fac778f1e26dc0c0850b920579c421c"
+    },
+    "salud": {
+      "filas": 708,
+      "bytes": 5203,
+      "sha256": "5ec7e0d20fac63aa7d966712fc8a507c3fb7bf861b8acc77dd4486fc56a2a94e"
+    },
+    "semanas": {
+      "filas": 95,
+      "bytes": 2464,
+      "sha256": "eddde0a601cbd1f9c0b680b8f5187861032b83eb508f97339b425565ebd7ece1"
+    }
+  }
+}
