@@ -1,0 +1,10 @@
+{
+  "sha256_estudio": "cbc2a76e0cc313f7f6c6491785b55819c90cee7e31b05d2249f003868a322302",
+  "sha256_descarga": "470b30c7b4acf2f75f804d48b79cc985907bd33008f07dc048de2c43042c211a",
+  "filas_estudio": 54376,
+  "filas_descarga": 54376,
+  "claves_compartidas": 54376,
+  "claves_solo_estudio": 0,
+  "claves_solo_descarga": 0,
+  "literales_afluencia_distintos_en_claves_compartidas": 0
+}

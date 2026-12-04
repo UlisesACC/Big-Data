@@ -8,6 +8,8 @@ Hacer rastreable cada cifra del estudio y distinguir un valor ausente, una anoma
 
 El responsable del corte conserva los CSV, su procedencia y su SHA-256. El integrador valida el dominio y la unicidad antes de publicar Parquet. El analista trabaja con una versión identificable y registra filtros, pronósticos y supuestos de disponibilidad. Al recibir una corrección se conserva el corte anterior y se recalculan sus derivados en una versión nueva. Ejecute `python -m src.perfil` y `python -m pytest -q tests/test_datos.py tests/test_etl.py` desde la raíz. [Linaje del proyecto](../../docs/arquitectura.md) · [Manifiesto](../04_ingesta_mapreduce/evidencia/corte.json)
 
+En el montaje Docker, los workers leen una copia de entrada de solo lectura y el proceso escribe en el directorio de resultados. La consola del master se publica en la interfaz local. Los perfiles propuestos para un almacén multiusuario separan lectura docente, publicación del responsable del corte y revisión analítica.
+
 ### Diccionario
 
 | Tabla y campo | Tipo y unidad | Clave, significado y control |

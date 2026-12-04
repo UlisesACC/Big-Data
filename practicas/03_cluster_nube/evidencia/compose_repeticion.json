@@ -1,0 +1,15 @@
+{
+  "master": "spark://master:7077",
+  "activos_con_tarea_antes": [
+    "1",
+    "0"
+  ],
+  "activos_despues": [
+    "1"
+  ],
+  "job_finalizado": true,
+  "grupos_iguales_a_pandas": 665,
+  "total_viajes": 473139585,
+  "workflow": "https://github.com/UlisesACC/Big-Data/actions/runs/47399652264",
+  "job": 145274327255
+}

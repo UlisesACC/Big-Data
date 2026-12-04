@@ -19,6 +19,8 @@ La corrida de Compose registró los ejecutores 1 y 0 con tareas antes del fallo 
 | Almacenamiento | Volumen local compartido en la práctica. HDFS con réplicas requeriría nodos y discos independientes. | Almacenamiento de objetos versionado y workers efímeros. La región y permisos afectan la ubicación y el acceso. |
 | Disponibilidad | La tolerancia al fallo físico requiere más de un host y procedimientos de recuperación. | Pueden usarse varias zonas y sustituir workers. La disponibilidad depende de la configuración del controlador y del almacenamiento. |
 
+La repetición del workflow después de incorporar el CSV de salida de MapReduce volvió a verificar las mismas 665 claves al perder un ejecutor. [Segunda corrida y registro del job](evidencia/compose_repeticion.json)
+
 ## Límites
 
 El ejercicio cubre pérdida de un worker durante procesamiento. El master y el volumen compartido son puntos únicos de fallo. Las alternativas de nube pública, privada o híbrida son opciones de diseño. El runner alojado ejecutó Compose en un host; no se desplegó un clúster administrado multizona.

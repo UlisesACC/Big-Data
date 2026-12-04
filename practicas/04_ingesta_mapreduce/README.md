@@ -22,7 +22,7 @@ El RDD mapea cada línea–día al par `((domingo, linea_id), (viajes, 1))`. `re
 
 ## Resultados
 
-El corte congelado produjo 54 376 filas en movilidad, 708 en salud y 95 semanas. El Parquet de movilidad con literal y decimal ocupa 552 397 bytes. MapReduce devolvió 665 grupos y 473 139 585 viajes. La suma de todas las líneas de la primera semana es 8 773 966. La descarga consultada del catálogo y el CSV congelado tienen SHA-256 distintos, por lo que el manifiesto permite distinguirlos incluso cuando el portal reutiliza el mismo recurso. [Totales por línea y semana](evidencia/mapreduce.csv) · [Control de conciliación](evidencia/mapreduce.json)
+El corte congelado produjo 54 376 filas en movilidad, 708 en salud y 95 semanas. El Parquet de movilidad con literal y decimal ocupa 552 397 bytes. MapReduce devolvió 665 grupos y 473 139 585 viajes. La suma de todas las líneas de la primera semana es 8 773 966. La descarga oficial consultada omitía la columna auxiliar `_id`. Al ordenar por fecha y línea, coincidieron las 54 376 claves y todos los literales de afluencia. Los hashes de los archivos sí difieren. Esta distinción permite auditar el contenido aunque cambie la presentación del CSV. [Conciliación entre las fuentes](evidencia/comparacion_cortes.json) [Totales por línea y semana](evidencia/mapreduce.csv) · [Control de conciliación](evidencia/mapreduce.json)
 
 ## Límites
 
