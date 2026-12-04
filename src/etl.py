@@ -70,7 +70,8 @@ def etl(movilidad=MOVILIDAD, salud=SALUD, lago=RAIZ / "build/lago"):
     fuentes = [{"tabla": nombre, "archivo": Path(p).name, "sha256": checksum(p),
                 "bytes": Path(p).stat().st_size, "procedencia": origen}
                for nombre, p, origen in [("movilidad", movilidad, FICHA), ("salud", salud, FUENTE_SALUD)]]
-    codigo = checksum(__file__) + checksum(RAIZ / "src/datos.py")
+    modulos = [checksum(__file__), checksum(RAIZ / "src/datos.py")]
+    codigo = hashlib.sha256("".join(modulos).encode()).hexdigest()
     version = hashlib.sha256(("".join(f["sha256"] for f in fuentes) + codigo).encode()).hexdigest()
     carpeta = lago / version
     if not carpeta.exists():

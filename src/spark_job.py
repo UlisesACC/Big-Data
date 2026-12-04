@@ -96,5 +96,10 @@ if __name__ == "__main__":
         if obtenido != pandas_referencia():
             raise ValueError("MapReduce y pandas difieren por línea/semana")
         guardar_json(a.salida, {"master": a.master, "grupos": len(obtenido), "viajes": int(sum(obtenido.values()))})
+        with a.salida.with_suffix(".csv").open("w", encoding="utf-8", newline="") as archivo:
+            writer = csv.writer(archivo)
+            writer.writerow(["domingo", "linea_id", "viajes"])
+            for (domingo, linea), viajes in sorted(obtenido.items()):
+                writer.writerow([domingo, linea, viajes])
     finally:
         s.stop()

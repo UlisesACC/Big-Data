@@ -45,6 +45,7 @@ def verificar(fase, salida, cluster, corpus, llm):
         ejecutar("pytest","-m","pytest","-q",*pruebas)
         ejecutar("notebooks","-m","src.cuadernos","01_eda_historico.ipynb","metrobus_covid.ipynb")
         ejecutar("calidad","-m","src.datos")
+        ejecutar("perfil","-m","src.perfil")
         if fase >= 2:
             ejecutar("etl","-m","src.etl")
             ejecutar("benchmark","-m","src.benchmark")

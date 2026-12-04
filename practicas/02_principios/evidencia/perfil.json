@@ -1,0 +1,45 @@
+{
+  "filas_movilidad": 54376,
+  "bytes_movilidad": 2391661,
+  "filas_salud": 708,
+  "bytes_salud": 11013,
+  "fechas_movilidad": 7768,
+  "lineas": 7,
+  "etiquetas_linea": 21,
+  "nulos": 17227,
+  "nulos_desde_primer_dato": 0,
+  "fracciones": 57,
+  "duplicados": 0,
+  "maximo_historico": 3032667.0,
+  "dias_pareados": 670,
+  "semanas": 95,
+  "viajes": 473139585.0,
+  "casos": 1145931,
+  "fecha_min": "2005-07-26",
+  "fecha_max": "2026-10-31",
+  "min_salud": "2020-02-27",
+  "max_salud": "2022-02-03",
+  "ceros_salud": 3,
+  "ceros_movilidad": 0,
+  "id_sin_repetir": true,
+  "max_dias_entre_fechas_movilidad": 1,
+  "max_dias_entre_fechas_salud": 1,
+  "lineas_dia_min_max": [
+    7,
+    7
+  ],
+  "filas_movilidad_periodo": 4690,
+  "dias_en_semanas_completas": 665,
+  "dias_finales_excluidos": 5,
+  "nulos_pct": 31.681256436663237,
+  "semanas_por_anio": {
+    "2020": {
+      "semanas": 43,
+      "pearson": 0.0999617265731675
+    },
+    "2021": {
+      "semanas": 52,
+      "pearson": -0.4441207654050502
+    }
+  }
+}

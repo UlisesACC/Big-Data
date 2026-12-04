@@ -1,5 +1,5 @@
 {
-  "version": "dd02cb7fc230646ee874e25c128907a82aa08224bc9c4f45af40ea9d527fa6ee",
+  "version": "e484f911694bcb652dc594bb1c64231864658a2ea5aca25215e446102efed655",
   "fuentes": [
     {
       "tabla": "movilidad",
@@ -16,7 +16,7 @@
       "procedencia": "https://github.com/mexicovid19/Mexico-datos/blob/a31057626f6a82e79f1070c5d45267d0d5eed602/datos_abiertos/series_de_tiempo/nuevos/covid19_mex_confirmados.csv"
     }
   ],
-  "transformacion_sha256": "732df1bd93c1c08d31a7bf52f67cea17cb9aef47c7662050f1321d7803cf08d7fbc5b6d37ad14a54821805e05675cae7819ff8ad652054cd28a43c3990a9a077",
+  "transformacion_sha256": "c18c8e0cd062ce3eee78a2d08b35de6b5ae28cf9c9ad1561dbd3f4da59f140af",
   "salidas": {
     "movilidad": {
       "filas": 54376,
