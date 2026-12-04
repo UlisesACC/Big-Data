@@ -1,0 +1,33 @@
+name: Práctica de clúster Spark
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - docker/**
+      - src/cluster.py
+      - src/spark_job.py
+      - .github/workflows/cluster-docente.yml
+permissions:
+  contents: read
+jobs:
+  worker-perdido:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependencias del controlador
+        run: python -m pip install pyspark==4.0.1 pandas==2.2.3 psutil==7.2.2
+      - name: Validar la composición y retirar un worker durante el job
+        run: |
+          docker compose -f docker/compose.yaml config --quiet
+          python -m src.cluster compose
+          cat build/resultados/cluster.json
+      - name: Conservar la evidencia
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ensayo-cluster
+          path: build/resultados/cluster.*
