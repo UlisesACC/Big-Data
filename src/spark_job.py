@@ -8,6 +8,8 @@ from pathlib import Path
 import re
 import sys
 import time
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 from pyspark.sql import SparkSession
 from src.datos import RAIZ, MOVILIDAD, FIN, INICIO, cargar, panel, guardar_json
@@ -47,9 +49,15 @@ def reducir(a, b):
 def mapreduce(s, pausa=0, particiones=12):
     sc = s.sparkContext
     # Los workers de Compose montan la misma ruta de solo lectura.
-    crudo = sc.textFile(MOVILIDAD.as_uri(), minPartitions=particiones)
-    combinados = (crudo.mapPartitions(lambda filas: mapear(filas, pausa)).reduceByKey(reducir)
-                  .filter(lambda par: par[1][1] == 7).collect())
+    with TemporaryDirectory() as tmp:
+        paquete = Path(tmp) / "metrobus_aula.zip"
+        with ZipFile(paquete, "w") as z:
+            for modulo in ["__init__.py", "datos.py", "spark_job.py"]:
+                z.write(RAIZ/"src"/modulo, "src/"+modulo)
+        sc.addPyFile(str(paquete))
+        crudo = sc.textFile(MOVILIDAD.as_uri(), minPartitions=particiones)
+        combinados = (crudo.mapPartitions(lambda filas: mapear(filas, pausa)).reduceByKey(reducir)
+                      .filter(lambda par: par[1][1] == 7).collect())
     por_semana = {}
     for (domingo, linea), (total, _) in combinados:
         por_semana.setdefault(domingo, {})[linea] = total
