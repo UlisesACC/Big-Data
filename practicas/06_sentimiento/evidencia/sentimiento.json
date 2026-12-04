@@ -1,0 +1,29 @@
+{
+  "fuente": "https://archive.ics.uci.edu/static/public/331/sentiment+labelled+sentences.zip",
+  "licencia": "CC BY 4.0",
+  "sha256_zip": "afc26626d710899948693e1a61405dce197f57ffa719fa1130d346b4cc095343",
+  "filas_brutas": 3000,
+  "evaluacion": [
+    {
+      "dominio_prueba": "amazon",
+      "n_train": 1992,
+      "n_test": 987,
+      "macro_f1": 0.7891250934729195,
+      "accuracy": 0.7892603850050659
+    },
+    {
+      "dominio_prueba": "imdb",
+      "n_train": 1982,
+      "n_test": 997,
+      "macro_f1": 0.7299720606682631,
+      "accuracy": 0.7331995987963892
+    },
+    {
+      "dominio_prueba": "yelp",
+      "n_train": 1983,
+      "n_test": 996,
+      "macro_f1": 0.7716221662621175,
+      "accuracy": 0.7720883534136547
+    }
+  ]
+}

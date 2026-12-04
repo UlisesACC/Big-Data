@@ -1,0 +1,11 @@
+{
+  "insumos": [
+    "cbc2a76e0cc313f7f6c6491785b55819c90cee7e31b05d2249f003868a322302",
+    "e119966ce88a29c1ac6d3b16f4e42a494454006a4123d3132dff05d6e930c84f"
+  ],
+  "modelo_elegido_en_validacion": "r7",
+  "dias_alerta": 167,
+  "dias_prueba": 168,
+  "umbral_probabilidad_h2": 0.5,
+  "semilla": 42
+}

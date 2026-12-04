@@ -1,0 +1,145 @@
+fecha,real,probabilidad,alerta,bloque,modelo
+2021-01-31,0,0.06887772389402226,False,V1,Naive Bayes
+2021-02-07,0,0.2795648081305556,False,V1,Naive Bayes
+2021-02-14,0,0.8355555421504768,True,V1,Naive Bayes
+2021-02-21,0,0.4575359715928944,False,V1,Naive Bayes
+2021-02-28,1,0.5949885830135803,True,V1,Naive Bayes
+2021-03-07,0,0.5445568362203569,True,V1,Naive Bayes
+2021-03-14,0,0.6126680827142061,True,V1,Naive Bayes
+2021-03-21,0,0.6745526987554131,True,V1,Naive Bayes
+2021-01-31,0,0.6666666666666666,True,V1,mayoria
+2021-02-07,0,0.6666666666666666,True,V1,mayoria
+2021-02-14,0,0.6666666666666666,True,V1,mayoria
+2021-02-21,0,0.6666666666666666,True,V1,mayoria
+2021-02-28,1,0.6666666666666666,True,V1,mayoria
+2021-03-07,0,0.6666666666666666,True,V1,mayoria
+2021-03-14,0,0.6666666666666666,True,V1,mayoria
+2021-03-21,0,0.6666666666666666,True,V1,mayoria
+2021-01-31,0,0.0,False,V1,direccion
+2021-02-07,0,0.0,False,V1,direccion
+2021-02-14,0,0.0,False,V1,direccion
+2021-02-21,0,0.0,False,V1,direccion
+2021-02-28,1,0.0,False,V1,direccion
+2021-03-07,0,1.0,True,V1,direccion
+2021-03-14,0,0.0,False,V1,direccion
+2021-03-21,0,0.0,False,V1,direccion
+2021-03-28,0,0.585273136530534,True,V2,Naive Bayes
+2021-04-04,0,0.4873137627235742,False,V2,Naive Bayes
+2021-04-11,1,0.8768924038807041,True,V2,Naive Bayes
+2021-04-18,0,0.5106954246213264,True,V2,Naive Bayes
+2021-04-25,0,0.6023054571953991,True,V2,Naive Bayes
+2021-05-02,0,0.6229245546831224,True,V2,Naive Bayes
+2021-05-09,0,0.571835103352787,True,V2,Naive Bayes
+2021-05-16,0,0.5693378772753337,True,V2,Naive Bayes
+2021-03-28,0,0.5849056603773585,True,V2,mayoria
+2021-04-04,0,0.5849056603773585,True,V2,mayoria
+2021-04-11,1,0.5849056603773585,True,V2,mayoria
+2021-04-18,0,0.5849056603773585,True,V2,mayoria
+2021-04-25,0,0.5849056603773585,True,V2,mayoria
+2021-05-02,0,0.5849056603773585,True,V2,mayoria
+2021-05-09,0,0.5849056603773585,True,V2,mayoria
+2021-05-16,0,0.5849056603773585,True,V2,mayoria
+2021-03-28,0,0.0,False,V2,direccion
+2021-04-04,0,0.0,False,V2,direccion
+2021-04-11,1,0.0,False,V2,direccion
+2021-04-18,0,1.0,True,V2,direccion
+2021-04-25,0,0.0,False,V2,direccion
+2021-05-02,0,0.0,False,V2,direccion
+2021-05-09,0,0.0,False,V2,direccion
+2021-05-16,0,0.0,False,V2,direccion
+2021-05-23,1,0.47227953597092265,False,V3,Naive Bayes
+2021-05-30,1,0.3949753847855194,False,V3,Naive Bayes
+2021-06-06,1,0.4757084532439603,False,V3,Naive Bayes
+2021-06-13,1,0.46763957250019156,False,V3,Naive Bayes
+2021-06-20,1,0.47562330753902765,False,V3,Naive Bayes
+2021-06-27,1,0.45064656495522976,False,V3,Naive Bayes
+2021-07-04,1,0.5631603641988533,True,V3,Naive Bayes
+2021-07-11,1,0.3611032377750263,False,V3,Naive Bayes
+2021-05-23,1,0.5245901639344263,True,V3,mayoria
+2021-05-30,1,0.5245901639344263,True,V3,mayoria
+2021-06-06,1,0.5245901639344263,True,V3,mayoria
+2021-06-13,1,0.5245901639344263,True,V3,mayoria
+2021-06-20,1,0.5245901639344263,True,V3,mayoria
+2021-06-27,1,0.5245901639344263,True,V3,mayoria
+2021-07-04,1,0.5245901639344263,True,V3,mayoria
+2021-07-11,1,0.5245901639344263,True,V3,mayoria
+2021-05-23,1,0.0,False,V3,direccion
+2021-05-30,1,1.0,True,V3,direccion
+2021-06-06,1,1.0,True,V3,direccion
+2021-06-13,1,1.0,True,V3,direccion
+2021-06-20,1,1.0,True,V3,direccion
+2021-06-27,1,1.0,True,V3,direccion
+2021-07-04,1,1.0,True,V3,direccion
+2021-07-11,1,1.0,True,V3,direccion
+2021-07-18,1,0.1981845778479137,False,prueba,Naive Bayes
+2021-07-25,1,0.13449696849349965,False,prueba,Naive Bayes
+2021-08-01,1,0.051886263041616865,False,prueba,Naive Bayes
+2021-08-08,0,0.0539851992545901,False,prueba,Naive Bayes
+2021-08-15,0,0.05889558156063719,False,prueba,Naive Bayes
+2021-08-22,0,0.07749065185265978,False,prueba,Naive Bayes
+2021-08-29,0,0.06103508734702611,False,prueba,Naive Bayes
+2021-09-05,0,0.2604912829421999,False,prueba,Naive Bayes
+2021-09-12,0,0.29928937841700237,False,prueba,Naive Bayes
+2021-09-19,0,0.5706954826799205,True,prueba,Naive Bayes
+2021-09-26,1,0.8539890656107679,True,prueba,Naive Bayes
+2021-10-03,0,0.7539081624169188,True,prueba,Naive Bayes
+2021-10-10,0,0.6904953650715417,True,prueba,Naive Bayes
+2021-10-17,0,0.8473524675961673,True,prueba,Naive Bayes
+2021-10-24,0,0.876751258179649,True,prueba,Naive Bayes
+2021-10-31,0,0.9026883193570681,True,prueba,Naive Bayes
+2021-11-07,0,0.9275271683727462,True,prueba,Naive Bayes
+2021-11-14,1,0.9711751630974336,True,prueba,Naive Bayes
+2021-11-21,0,0.9448525749021931,True,prueba,Naive Bayes
+2021-11-28,0,0.9799288678868305,True,prueba,Naive Bayes
+2021-12-05,0,0.9177655650179078,True,prueba,Naive Bayes
+2021-12-12,0,0.955937480341809,True,prueba,Naive Bayes
+2021-12-19,1,0.9718542636925438,True,prueba,Naive Bayes
+2021-12-26,1,0.9781934963573956,True,prueba,Naive Bayes
+2021-07-18,1,0.5797101449275363,True,prueba,mayoria
+2021-07-25,1,0.5797101449275363,True,prueba,mayoria
+2021-08-01,1,0.5797101449275363,True,prueba,mayoria
+2021-08-08,0,0.5797101449275363,True,prueba,mayoria
+2021-08-15,0,0.5797101449275363,True,prueba,mayoria
+2021-08-22,0,0.5797101449275363,True,prueba,mayoria
+2021-08-29,0,0.5797101449275363,True,prueba,mayoria
+2021-09-05,0,0.5797101449275363,True,prueba,mayoria
+2021-09-12,0,0.5797101449275363,True,prueba,mayoria
+2021-09-19,0,0.5797101449275363,True,prueba,mayoria
+2021-09-26,1,0.5797101449275363,True,prueba,mayoria
+2021-10-03,0,0.5797101449275363,True,prueba,mayoria
+2021-10-10,0,0.5797101449275363,True,prueba,mayoria
+2021-10-17,0,0.5797101449275363,True,prueba,mayoria
+2021-10-24,0,0.5797101449275363,True,prueba,mayoria
+2021-10-31,0,0.5797101449275363,True,prueba,mayoria
+2021-11-07,0,0.5797101449275363,True,prueba,mayoria
+2021-11-14,1,0.5797101449275363,True,prueba,mayoria
+2021-11-21,0,0.5797101449275363,True,prueba,mayoria
+2021-11-28,0,0.5797101449275363,True,prueba,mayoria
+2021-12-05,0,0.5797101449275363,True,prueba,mayoria
+2021-12-12,0,0.5797101449275363,True,prueba,mayoria
+2021-12-19,1,0.5797101449275363,True,prueba,mayoria
+2021-12-26,1,0.5797101449275363,True,prueba,mayoria
+2021-07-18,1,1.0,True,prueba,direccion
+2021-07-25,1,1.0,True,prueba,direccion
+2021-08-01,1,1.0,True,prueba,direccion
+2021-08-08,0,1.0,True,prueba,direccion
+2021-08-15,0,0.0,False,prueba,direccion
+2021-08-22,0,0.0,False,prueba,direccion
+2021-08-29,0,0.0,False,prueba,direccion
+2021-09-05,0,0.0,False,prueba,direccion
+2021-09-12,0,0.0,False,prueba,direccion
+2021-09-19,0,0.0,False,prueba,direccion
+2021-09-26,1,0.0,False,prueba,direccion
+2021-10-03,0,1.0,True,prueba,direccion
+2021-10-10,0,0.0,False,prueba,direccion
+2021-10-17,0,0.0,False,prueba,direccion
+2021-10-24,0,0.0,False,prueba,direccion
+2021-10-31,0,0.0,False,prueba,direccion
+2021-11-07,0,0.0,False,prueba,direccion
+2021-11-14,1,0.0,False,prueba,direccion
+2021-11-21,0,1.0,True,prueba,direccion
+2021-11-28,0,0.0,False,prueba,direccion
+2021-12-05,0,0.0,False,prueba,direccion
+2021-12-12,0,0.0,False,prueba,direccion
+2021-12-19,1,0.0,False,prueba,direccion
+2021-12-26,1,1.0,True,prueba,direccion
