@@ -1,0 +1,14 @@
+{
+  "estado": "EXPERIMENTAL",
+  "modelo_solicitado": "qwen-aula",
+  "modelo_servidor": "qwen-aula",
+  "temperature": 0,
+  "semilla": 42,
+  "prompt": "Redacta en español un resumen de dos frases para la clase de Big Data. Compara los errores de demanda del Metrobús en la prueba. Una cifra menor de WAPE significa menor error absoluto ponderado. Conserva exactamente estos porcentajes y su referencia. Usa solo estos hechos, sin sugerir causas ni intervenciones. Mismo día de la semana anterior: WAPE 7.07 %. Día inmediato anterior: WAPE 20.68 %.",
+  "hechos": "Mismo día de la semana anterior: WAPE 7.07 %. Día inmediato anterior: WAPE 20.68 %.",
+  "texto_generado": "En la prueba, el mismo día de la semana anterior (7.07 %) tuvo menor WAPE que el día inmediato anterior (20.68 %).",
+  "modo": "gramatica_con_hechos",
+  "coinciden_cifras_y_referencias": true,
+  "coinciden_cifras": true,
+  "uso": "Borrador docente. Revisar atribución, dirección y sentido antes de difundir."
+}

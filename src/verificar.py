@@ -55,6 +55,7 @@ def verificar(fase, salida, cluster, corpus, llm):
             ejecutar("fallo_worker","-m","src.cluster",cluster)
         if fase >= 4:
             ejecutar("modelos","-m","src.modelos")
+            ejecutar("diagnostico","-m","src.diagnostico")
             ejecutar("sentimiento","-m","src.sentimiento",*(["--zip",str(corpus.resolve())] if corpus else []))
             if llm:
                 ejecutar("resumen_experimental","-m","src.resumen_llm","--endpoint",llm)
