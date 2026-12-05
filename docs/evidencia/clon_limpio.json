@@ -1,0 +1,18 @@
+{
+  "revision_github": "f62078a7db6f0b65a3575e97b22e9451e1e028c3",
+  "arbol_git": "b3d5366de959d1f7362312d9d0248d9e9a6e4fc7",
+  "python": "3.12.16",
+  "utc": "2026-12-04T18:44:35.420698+00:00",
+  "pasos": [
+    {
+      "paso": "dependencias",
+      "retorno": 0,
+      "salida": "No broken requirements found."
+    },
+    {
+      "paso": "pruebas",
+      "retorno": 0,
+      "salida": ".........                                                                [100%]\n9 passed in 5.67s"
+    }
+  ]
+}

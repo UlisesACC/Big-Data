@@ -21,6 +21,8 @@ La corrida de Compose registró los ejecutores 1 y 0 con tareas antes del fallo 
 
 La repetición del workflow después de incorporar el CSV de salida de MapReduce volvió a verificar las mismas 665 claves al perder un ejecutor. [Segunda corrida y registro del job](evidencia/compose_repeticion.json)
 
+La versión final con detección de pérdida por latidos también terminó en Docker. Dos ejecutores tenían tareas al principio y uno seguía activo al terminar. Se conciliaron los 665 totales individuales. [Registro del clúster final](evidencia/compose_final.json) · [Corrida de GitHub Actions](https://github.com/UlisesACC/Big-Data/actions/runs/47401313478)
+
 ## Límites
 
 El ejercicio cubre pérdida de un worker durante procesamiento. El master y el volumen compartido son puntos únicos de fallo. Las alternativas de nube pública, privada o híbrida son opciones de diseño. El runner alojado ejecutó Compose en un host; no se desplegó un clúster administrado multizona.

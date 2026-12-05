@@ -1,0 +1,14 @@
+{
+  "revision_github": "f62078a7db6f0b65a3575e97b22e9451e1e028c3",
+  "home_http": 200,
+  "health": "ok",
+  "kpis": {
+    "semanas": 95,
+    "viajes": 473139585.0,
+    "casos_cdmx": 1145931,
+    "participacion_pct": 100.0,
+    "pearson": 0.007540384919948156,
+    "mae_h3": 9639.630952380952,
+    "dias_refuerzo": 167
+  }
+}

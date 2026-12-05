@@ -1,0 +1,54 @@
+{
+  "arbol_git": "b3d5366de959d1f7362312d9d0248d9e9a6e4fc7",
+  "fase": 6,
+  "commit_local": "d9a363e7771c7774cab39bf25fdde2efdd895899",
+  "inicio_utc": "2026-12-04T18:40:38.902786+00:00",
+  "cluster": "local",
+  "pasos": [
+    {
+      "paso": "pytest",
+      "retorno": 0,
+      "segundos": 5.122
+    },
+    {
+      "paso": "notebooks",
+      "retorno": 0,
+      "segundos": 10.172
+    },
+    {
+      "paso": "calidad",
+      "retorno": 0,
+      "segundos": 0.546
+    },
+    {
+      "paso": "perfil",
+      "retorno": 0,
+      "segundos": 0.469
+    },
+    {
+      "paso": "etl",
+      "retorno": 0,
+      "segundos": 0.582
+    },
+    {
+      "paso": "benchmark",
+      "retorno": 0,
+      "segundos": 98.107
+    },
+    {
+      "paso": "mapreduce",
+      "retorno": 0,
+      "segundos": 7.545
+    },
+    {
+      "paso": "motor_unificado",
+      "retorno": 0,
+      "segundos": 17.06
+    },
+    {
+      "paso": "fallo_worker",
+      "retorno": 1,
+      "segundos": 148.528
+    }
+  ]
+}
