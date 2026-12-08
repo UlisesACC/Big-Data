@@ -68,7 +68,7 @@ def test_referencia_h1_del_estudio():
 
 def test_contenidos_web_del_curso():
     obligatorias = {
-        "presentacion": "inicio programa arquitectura principios gobierno cluster ingesta benchmark cobertura evolucion correlaciones pronostico bayes alertas demanda lenguaje indicadores-deck lectura reproducir",
+        "presentacion": "inicio objetivo programa practicas arquitectura principios gobierno cluster ingesta almacenamiento benchmark cobertura evolucion correlaciones pronostico bayes alertas demanda analitica lenguaje indicadores-deck lectura conclusion tecnologias reproducir",
         "dashboard": "tendencias matriz dispersion datos predicciones refuerzos errores calidad-dash benchmark estado",
     }
     for nombre, ids in obligatorias.items():
