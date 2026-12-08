@@ -9,8 +9,8 @@ Estudio de la afluencia de las siete líneas y los casos confirmados atendidos e
 | Archivo | Contenido |
 |---|---|
 | [Informe de Ciencia de Datos para ESCOM](REPORTE_CIENCIA_DE_DATOS.md) | Auditoría de las fuentes, evaluación por bloques, tres casos de uso y plan de ejecución Big Data. |
-| [Presentación](presentacion.html) | Ocho secciones con cobertura, líneas, series, matriz, desfases, regresión e interpretación. Navegación mediante el índice, los botones o las flechas del teclado. |
-| [Dashboard](dashboard.html) | Filtros de semanas y línea, Pearson y Spearman, cambios semanales, comparación con casos posteriores y descarga del intervalo en CSV. |
+| [Presentación](presentacion.html) | Diecinueve diapositivas sobre las prácticas de Big Data, el estudio original y los resultados de H1–H3. Navegación mediante el índice, los botones o las flechas del teclado. |
+| [Dashboard](dashboard.html) | Siete KPIs filtrables, correlaciones, pronósticos, refuerzos, errores, calidad, benchmark y estado del clúster. Incluye descargas CSV. |
 | [Notebook](metrobus_covid.ipynb) | Limpieza, cobertura, estadística descriptiva, correlaciones, evaluación cronológica de la regresión y generación de los HTML. |
 | [EDA inicial](01_eda_historico.ipynb) | Exploración histórica de la afluencia. |
 
