@@ -212,7 +212,8 @@ function dibujarCurso(E) {
     ['Volumen',n(p.filas_movilidad)+' filas de movilidad · '+n(p.bytes_movilidad)+' bytes. El volumen real es pequeño.'],
     ['Velocidad',n(p.lineas)+' filas por día en '+n(p.fechas_movilidad)+' fechas. La publicación se observa por corte.'],
     ['Variedad','CSV de movilidad y salud, catálogo JSON y texto auxiliar. '+n(p.etiquetas_linea)+' etiquetas originales de línea.'],
-    ['Veracidad',n(p.nulos_pct,2)+' % de afluencias faltantes · '+n(p.fracciones)+' fracciones de L4 · '+n(p.duplicados)+' claves repetidas.']]));
+    ['Veracidad',n(p.nulos_pct,2)+' % de afluencias faltantes · '+n(p.fracciones)+' fracciones de L4 · '+n(p.duplicados)+' claves repetidas.'],
+    ['Valor','Los datos se convierten en pronósticos, referencias y revisiones de servicio que apoyan decisiones sobre demanda y salud.']]));
   html('gobierno',()=>t(['Campo o material','Interpretación y control'],[
     ['fecha + linea_id','Una clave por línea–día. Se conservan la etiqueta, el literal y el valor decimal.'],
     ['Fecha de ingreso + ciudad','Casos confirmados en unidades médicas de CDMX. La residencia y el lugar del contagio son desconocidos.'],
@@ -235,11 +236,65 @@ function dibujarCurso(E) {
   });
   html('alertas',()=>{const nb=c.h2.find(r=>r.bloque==='prueba' && r.modelo==='Naive Bayes');return t(['Modelo','F1 alza','AP','VP','FP','FN','VN'],c.h2.filter(r=>r.bloque==='prueba').map(r=>[r.modelo,n(r.f1,3),n(r.ap,3),r.tp,r.fp,r.fn,r.tn]))+t(['Naive Bayes · observado','Pronóstico sin alza','Pronóstico de alza'],[['Sin alza',nb.tn,nb.fp],['Alza',nb.fn,nb.tp]])+'<p>Repetir la dirección anterior gana por F1. La matriz de confusión muestra cuántas falsas alarmas acompañan los aciertos. AP mide la ordenación de probabilidades a través de los umbrales.</p>';});
   html('demanda',()=>{const a=c.mayores_errores[0];return t(['Referencia o modelo','MAE (viajes)','WAPE (%)'],c.h3.filter(r=>r.bloque==='prueba').map(r=>[({r1:'Día anterior',r7:'Mismo día de la semana anterior',ridge:'Ridge'})[r.modelo],n(r.mae,2),n(100*r.wape,2)]))+`<p>El percentil 90 del entrenamiento por línea y día ordena el exceso previsto. Se prioriza una revisión por día: ${c.regla.dias_alerta} de ${c.regla.dias_prueba} días tuvieron señal. Esta frecuencia discrimina poco los días excepcionales.</p><p>Mayor error: ${a.fecha}, L${a.linea_id}. Se previeron ${n(a.r7)} viajes y se observaron ${n(a.real)}.</p>`;});
-  html('lenguaje',()=>t(['Dominio reservado','Macro-F1'],c.sentimiento.evaluacion.map(r=>[r.dominio_prueba,n(r.macro_f1,3)]))+'<p>Corpus UCI en inglés de reseñas de productos, cine y restaurantes, ajeno al Metrobús.</p><h3>LLM experimental · borrador rechazado</h3><blockquote>'+c.primer_borrador_llm.texto_generado+'</blockquote><h3>Redacción verificada con gramática</h3><blockquote>'+c.resumen_llm.texto_generado+'</blockquote>');
+  html('lenguaje',()=>t(['Dominio reservado','Macro-F1'],c.sentimiento.evaluacion.map(r=>[r.dominio_prueba,n(r.macro_f1,3)]))+'<p>Corpus UCI en inglés de reseñas de productos, cine y restaurantes, ajeno al Metrobús. Método: limpieza, deduplicación, TF-IDF con unigramas y bigramas y Multinomial Naive Bayes entrenado en dos dominios y evaluado en el tercero.</p><h3>LLM experimental · borrador rechazado</h3><blockquote>'+c.primer_borrador_llm.texto_generado+'</blockquote><h3>Redacción verificada con gramática</h3><blockquote>'+c.resumen_llm.texto_generado+'</blockquote>');
   html('indicadores-deck',()=>t(['Indicador','Fórmula','Valor de red'],etiquetasKPI.map(([label,f,key,d])=>[label,f,n(c.kpis[key],d)]))+'<a class="button primary" href="dashboard.html">Explorar los indicadores</a>');
-  const fases=()=>t(['Fase','Pasos ejecutados','Resultado'],c.fases.map(r=>[r.fase,r.pasos.length,r.completa?'Completa':'Incompleta']));
+  const nombreFase=['Preparación del entorno y EDA','Parquet, DuckDB y benchmark','Spark, MapReduce y clúster','Modelos predictivos y analítica','KPIs, tablero y narrativa controlada','Reproducción integral y entrega'];
+  const fases=()=>t(['Fase','Pasos ejecutados','Resultado'],c.fases.map(r=>[r.fase+' · '+(nombreFase[r.fase-1]||''),r.pasos.length,r.completa?'Completa':'Incompleta']));
+  const tarjeta=(valor,etiqueta)=>`<div class="metric"><strong>${valor}</strong><span>${etiqueta}</span></div>`;
   html('estado',()=>cluster()+fases()+'<p>'+c.pruebas+' pruebas en el clon certificado.</p>');
-  html('reproducir',()=>'<pre>python -m pip install -r requirements.txt\npython -m src.cuadernos metrobus_covid.ipynb\npython -m pytest -q\npython -m src.verificar --fase 6</pre>'+fases()+`<p>La certificación original registró ${c.pruebas} pruebas. La bitácora conserva el primer fallo del worker y la repetición exitosa.</p><a href="docs/verificacion.md">Bitácora</a> · <a href="${cl.workflow}">CI con Docker</a>`);
+  html('reproducir',()=>{const u=c.fases.at(-1);return '<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))">'+tarjeta(n(u.pasos.length),'pasos de la ejecución final')+tarjeta(n(c.pruebas),'pruebas aprobadas en la certificación')+tarjeta(n(E.suma(u.pasos.map(x=>x.segundos)),1)+' s','tiempo de verificación final')+'</div><pre>python -m pip install -r requirements.txt\npython -m src.cuadernos metrobus_covid.ipynb\npython -m pytest -q\npython -m src.verificar --fase 6</pre>'+fases()+`<p>La certificación original registró ${c.pruebas} pruebas. La bitácora conserva el primer fallo del worker y la repetición exitosa.</p><a href="docs/verificacion.md">Bitácora</a> · <a href="${cl.workflow}">CI con Docker</a>`;});
+
+  html('objetivo',()=>{
+    const viajesTot=E.suma(E.datos.semanas.map(E.total)), casosTot=E.suma(E.datos.semanas.map(s=>s.casos));
+    return '<p>Analizar la afluencia de las siete líneas del Metrobús y comprobar si la movilidad ayuda a anticipar los casos confirmados de COVID-19, sobre una infraestructura de datos reproducible que permita comparar tecnologías de Big Data.</p>'+
+    t(['Problema','Pregunta','Tipo','Se compara con'],[
+      ['H1 · Pronóstico sanitario','¿La afluencia de la semana anterior mejora la predicción de los casos de la siguiente semana?','Regresión semanal','Persistencia, OLS y regresión bayesiana'],
+      ['H2 · Alza de casos','¿Se puede anticipar si los casos aumentarán la semana siguiente?','Clasificación binaria','Clase mayoritaria y dirección previa; Gaussian Naive Bayes'],
+      ['H3 · Demanda por línea','¿Cuántos viajes tendrá cada línea el día siguiente?','Regresión diaria','Día anterior, misma semana anterior y Ridge']])+
+    '<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))">'+tarjeta(n(p.filas_movilidad),'registros de movilidad, 2005–2026')+tarjeta(n(p.filas_salud),'registros sanitarios diarios')+tarjeta(n(viajesTot),'viajes en las semanas del estudio')+tarjeta(n(casosTot),'casos confirmados analizados')+'</div>'+
+    `<p>Fuentes: datos abiertos de afluencia diaria del Metrobús (portal de datos abiertos de la CDMX) y casos confirmados de MexiCOVID19. El estudio va del ${E.fecha(E.datos.inventario.inicioVentana)} al ${E.fecha(E.datos.inventario.finVentana)}; con semanas completas quedan ${n(E.datos.semanas.length)} observaciones semanales. Un extractor con la API CKAN permite incorporar cortes nuevos del portal.</p>`;
+  });
+  html('practicas',()=>{
+    const r=(carpeta,nombre,actividad)=>[`<a href="practicas/${carpeta}/README.md">${nombre}</a>`,actividad];
+    return t(['Práctica','Actividad realizada'],[
+      r('01_gobierno','01 · Gobierno de datos','Calidad, ética, licencias, procedencia y diccionario de datos.'),
+      r('02_principios','02 · Principios de Big Data','Exploración, estructura, distribuciones y cuatro V.'),
+      r('03_cluster_nube','03 · Clúster y nube','Docker, Spark, trabajadores y tolerancia a fallos.'),
+      r('04_ingesta_mapreduce','04 · Ingesta y MapReduce','API CKAN, ETL, Parquet y procesamiento distribuido.'),
+      r('05_bayesiano','05 · Análisis bayesiano','Regresión bayesiana, incertidumbre y Gaussian Naive Bayes.'),
+      r('06_sentimiento','06 · Análisis de sentimiento','PLN, TF-IDF y Multinomial Naive Bayes.'),
+      r('07_analitica_empresarial','07 · Analítica empresarial','Analítica descriptiva, diagnóstica, predictiva, prescriptiva y cognitiva.'),
+      r('08_narrativa_kpis','08 · Narrativa y KPIs','Inteligencia de negocios, indicadores y dashboards.'),
+      r('09_motor_unificado','09 · Motor unificado','Jupyter Notebook, Spark SQL y conciliación de resultados.'),
+      r('10_benchmark','10 · Benchmark','Comparación de motores, memoria, tiempo y almacenamiento.')]);
+  });
+  html('almacenamiento',()=>{
+    const esc=Math.max(...c.medianas.map(m=>m.escala)), g=c.medianas.filter(m=>m.escala===esc);
+    const csv=g.find(m=>m.motor==='pandas').disco_bytes, pq=g.find(m=>m.motor==='duckdb').disco_bytes;
+    const mb=b=>n(b/1e6,2)+' MB', barra=(nombre,b)=>`<div class="bar-row"><span>${nombre}</span><div class="bar-track"><span class="bar-fill" style="width:${100*b/csv}%"></span></div><strong>${mb(b)}</strong></div>`;
+    return `<p>Los CSV originales se convirtieron a Apache Parquet con compresión Zstandard. El lago reúne las tablas de movilidad, salud y agregaciones semanales, y conserva el literal original de la afluencia.</p>`+
+    `<h3>Almacenamiento con ${n(p.filas_movilidad*esc)} registros (${esc}× sintético)</h3>`+barra('CSV',csv)+barra('Parquet',pq)+
+    `<p>Parquet ocupó ${n(100*(1-pq/csv),1)} % menos que el CSV proyectado con las mismas columnas. DuckDB consulta los Parquet con SQL sin servidor propio: selección, filtros, agrupación, integración de fuentes y agregación temporal. Spark SQL, DataFrames y RDD procesan las mismas tablas y un notebook comprueba que los resultados coinciden con pandas.</p>`;
+  });
+  html('analitica',()=>`<p>Se desarrollaron los cinco tipos de analítica del programa.</p>`+t(['Tipo','Aplicación desarrollada'],[
+    ['Descriptiva','Tendencias, distribuciones y comportamiento histórico.'],
+    ['Diagnóstica','Correlaciones, análisis de errores y diferencias entre líneas.'],
+    ['Predictiva','Pronósticos sanitarios y de demanda mediante H1, H2 y H3.'],
+    ['Prescriptiva','Reglas que recomiendan revisar posibles refuerzos del servicio.'],
+    ['Cognitiva','Generación experimental de explicaciones con un modelo de lenguaje.']])+
+    `<p>La regla prescriptiva usa los pronósticos de demanda y los percentiles del entrenamiento. Recomendó revisión en ${n(c.regla.dias_alerta)} de ${n(c.regla.dias_prueba)} días de prueba, con un máximo de una línea por día. No es una optimización de flota: faltan capacidad de unidades, ocupación, frecuencia de servicio y costos operativos.</p>`);
+  html('conclusion',()=>`<h3>Perspectiva sanitaria</h3><p>La afluencia del Metrobús no aportó evidencia suficientemente consistente para mejorar los pronósticos de COVID-19 en todos los periodos evaluados.</p>`+
+    `<h3>Perspectiva operativa</h3><p>Los patrones temporales permitieron anticipar la demanda diaria con modelos relativamente sencillos.</p>`+
+    `<h3>Perspectiva computacional</h3><p>Los resultados coincidieron entre motores, el almacenamiento columnar redujo el espacio, se midieron escalas de millones de registros sintéticos y el clúster se recuperó de la pérdida de un worker.</p>`+
+    `<p>En conjunto, dos fuentes abiertas se transformaron en una solución reproducible de procesamiento, análisis y visualización.</p>`);
+  html('tecnologias',()=>[
+    ['Análisis y modelos','Python, pandas, NumPy, Matplotlib, scikit-learn','procesamiento, estadística, regresión, clasificación y evaluación.'],
+    ['Procesamiento distribuido','Apache Spark, PySpark, Spark SQL, Java','MapReduce con RDD, DataFrames, consultas y entorno de ejecución de Spark.'],
+    ['Almacenamiento y consulta','Apache Parquet, Zstandard, DuckDB','almacenamiento columnar comprimido y consultas SQL analíticas.'],
+    ['Infraestructura y datos','Docker, Docker Compose, API CKAN, Git y GitHub','clúster, adquisición de datos abiertos y control de versiones.'],
+    ['Presentación y pruebas','Jupyter, Streamlit, HTML, CSS y JavaScript, Pytest','notebooks, tableros, presentación interactiva y pruebas automatizadas.'],
+    ['IA generativa','Qwen','generación experimental de narrativa a partir de resultados.']
+  ].map(([cat,tec,uso])=>`<h3>${cat}</h3><p><strong>${tec}</strong> · ${uso}</p>`).join(''));
   html('calidad-dash',()=>`<p>Histórico completo · ${n(p.nulos)} faltantes, ${n(p.fracciones)} fracciones en L4 y ${p.duplicados} claves duplicadas.</p>`+t(['Línea','Faltantes','Fracciones','Primer dato'],c.perfil_lineas.map(r=>[r.linea,n(r.nulas),r.fracciones,r.primer_dato])));
 }
 
