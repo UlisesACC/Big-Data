@@ -9,6 +9,7 @@ Estudio de la afluencia de las siete líneas y los casos confirmados atendidos e
 | Archivo | Contenido |
 |---|---|
 | [Informe de Ciencia de Datos para ESCOM](REPORTE_CIENCIA_DE_DATOS.md) | Auditoría de las fuentes, evaluación por bloques, tres casos de uso y plan de ejecución Big Data. |
+| [Capturas y conciliación de la interfaz](docs/verificacion_web.md) | Auditoría de escritorio y celular, comprobación de filtros y correspondencia entre cifras y evidencias. |
 | [Presentación](presentacion.html) | Diecinueve diapositivas sobre las prácticas de Big Data, el estudio original y los resultados de H1–H3. Navegación mediante el índice, los botones o las flechas del teclado. |
 | [Dashboard](dashboard.html) | Siete KPIs filtrables, correlaciones, pronósticos, refuerzos, errores, calidad, benchmark y estado del clúster. Incluye descargas CSV. |
 | [Notebook](metrobus_covid.ipynb) | Limpieza, cobertura, estadística descriptiva, correlaciones, evaluación cronológica de la regresión y generación de los HTML. |
