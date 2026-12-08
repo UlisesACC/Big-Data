@@ -64,3 +64,16 @@ def test_referencia_h1_del_estudio():
     assert sum(ols_mae < base_mae for ols_mae, base_mae in resultados[:-1]) == 1
     assert len(test) == 24 and int((ols < base).sum()) == 11
     assert resultados[-1] == pytest.approx((2100.509621286819, 2194.75))
+
+
+def test_contenidos_web_del_curso():
+    obligatorias = {
+        "presentacion": "inicio programa arquitectura principios gobierno cluster ingesta benchmark cobertura evolucion correlaciones pronostico bayes alertas demanda lenguaje indicadores-deck lectura reproducir",
+        "dashboard": "tendencias matriz dispersion datos predicciones refuerzos errores calidad-dash benchmark estado",
+    }
+    for nombre, ids in obligatorias.items():
+        html = (RAIZ / f"{nombre}.html").read_text()
+        assert all(f'id="{id_}"' in html for id_ in ids.split())
+        for frase in re.finditer("redujo el MAE", html, re.I):
+            assert "no concluyente" in html[max(0, frase.start()-200):frase.end()+200].lower()
+    assert "Resultado no concluyente" in (RAIZ / "presentacion.html").read_text()

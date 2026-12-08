@@ -170,3 +170,141 @@ function crearEstudio(datos) {
   return {datos, corto, nombre, colorViajes, colorCasos, colorModelo, suma, media, total, numero, fecha,
     desplazar, cuantiles, filas, pares, correlacion, matriz, metricas, tabla, resumenMatriz, lineaTemporal, dispersion};
 }
+
+function lecturaH1(c) {
+  const bloques = c.validacion.slice(0,-1), prueba = c.validacion.at(-1);
+  return `Resultado no concluyente. La regresión con viajes superó a persistencia en ${bloques.filter(b=>b[0]).length} de ${bloques.length} bloques de validación y en ${prueba[1]} de ${prueba[2]} semanas de prueba.`;
+}
+const etiquetasKPI = [
+  ['Semanas','Domingos completos','semanas',0],['Viajes','Suma de afluencia','viajes',0],
+  ['Casos CDMX','Suma de casos de la ciudad','casos_cdmx',0],
+  ['Participación (%)','100 × viajes seleccionados / viajes de red','participacion_pct',2],
+  ['Pearson','Correlación entre viajes y casos semanales','pearson',5],
+  ['MAE H3','Media del error absoluto por línea–día en prueba','mae_h3',2],
+  ['Días de revisión','Fechas distintas seleccionadas por la regla en prueba','dias_refuerzo',0]
+];
+function cifrasBench(E, filas) {
+  const n=E.numero, tope=Math.max(...filas.map(r=>r.segundos));
+  return E.tabla(['Escala','Motor','Mediana (s)','RSS pico (MiB)','Disco (bytes)'],filas.map(r=>[
+    r.escala+'×',r.motor,n(r.segundos,3),n(r.rss_pico_bytes/2**20,1),n(r.disco_bytes)]))+
+    filas.map(r=>`<div class="bar-row"><span>${r.motor} ${r.escala}×</span><div class="bar-track"><span class="bar-fill" style="width:${100*r.segundos/tope}%"></span></div><strong>${n(r.segundos,3)} s</strong></div>`).join('');
+}
+function bandaH1(E, rows) {
+  if (!rows.length) return '<p>Sin dato en este intervalo de prueba.</p>';
+  const low=Math.min(0,...rows.map(r=>r.pred_inf)), high=Math.max(...rows.flatMap(r=>[r.pred_sup,r.real,r.completo,r.persistencia]));
+  const x=i=>62+i*613/Math.max(1,rows.length-1), y=v=>178-154*(v-low)/(high-low);
+  const pts=k=>rows.map((r,i)=>x(i)+','+y(r[k]));
+  const curvas=[['real','#b54d22'],['persistencia','#765185'],['completo','#3759a3'],['media','#10675f']];
+  return `<figure><svg viewBox="0 0 730 215" role="img" aria-label="Casos semanales con banda predictiva bayesiana de 95 %"><polygon fill="#c1e3d6" points="${pts('pred_sup').concat(pts('pred_inf').reverse()).join(' ')}"/>${curvas.map(([k,color])=>`<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts(k).join(' ')}"/>`).join('')}${[low,0,high].map(v=>`<text x="0" y="${y(v)}" class="eje">${E.numero(v)}</text>`).join('')}<text x="62" y="207">${rows[0].fecha}</text><text x="675" y="207" text-anchor="end">${rows.at(-1).fecha}</text></svg><figcaption>Observado (naranja) · Persistencia (violeta) · OLS (azul) · Bayes (verde). Sombreado: intervalo predictivo de 95 % en casos.</figcaption></figure>`;
+}
+function h1Filas(E) {
+  const base=new Map(E.datos.modelo.prueba.map(r=>[r.fin,r]));
+  return E.datos.curso.pred_bayes.filter(r=>r.bloque==='prueba').map(r=>({...base.get(r.fecha),...r}));
+}
+function dibujarCurso(E) {
+  const c=E.datos.curso,n=E.numero,t=E.tabla;
+  const html=(id,render)=>{const el=document.querySelector('[data-vista="'+id+'"]');if(el) el.innerHTML=render();};
+  const p=c.perfil, cl=c.compose_final, hardware=c.hardware;
+  const enlace=([label,url])=>`<a href="${url.replace(/^\.\.\//,'').replace(/^arquitectura\.md$/,'docs/arquitectura.md')}">${label}</a>`;
+  html('programa',()=>t(['Unidad y tema','Práctica','Evidencia'],c.mapa.map(([tema,pr,ev])=>[tema,enlace(pr),ev.map(enlace).join(' · ')||enlace(pr)])));
+  html('arquitectura',()=>`<div class="ruta"><b>CSV congelado / CKAN</b> → <b>ETL por lotes</b> → <b>Parquet Zstandard</b> → <b>DuckDB / Spark SQL</b></div><p>DuckDB reúne siete líneas por fecha antes de sumar casos por semana. Spark SQL y el RDD contrastan los totales con pandas. El panel de pandas alimenta los modelos y los HTML. Streamlit combina Parquet, pronósticos e indicadores.</p><h3>Manifiesto del corte</h3>${t(['Tabla','Filas','Bytes','SHA-256'],Object.entries(c.corte.salidas).map(([k,v])=>[k,n(v.filas),n(v.bytes),'<code>'+v.sha256+'</code>']))}`);
+  html('principios',()=>t(['Dimensión','Medición del corte'],[
+    ['Volumen',n(p.filas_movilidad)+' filas de movilidad · '+n(p.bytes_movilidad)+' bytes. El volumen real es pequeño.'],
+    ['Velocidad',n(p.lineas)+' filas por día en '+n(p.fechas_movilidad)+' fechas. La publicación se observa por corte.'],
+    ['Variedad','CSV de movilidad y salud, catálogo JSON y texto auxiliar. '+n(p.etiquetas_linea)+' etiquetas originales de línea.'],
+    ['Veracidad',n(p.nulos_pct,2)+' % de afluencias faltantes · '+n(p.fracciones)+' fracciones de L4 · '+n(p.duplicados)+' claves repetidas.']]));
+  html('gobierno',()=>t(['Campo o material','Interpretación y control'],[
+    ['fecha + linea_id','Una clave por línea–día. Se conservan la etiqueta, el literal y el valor decimal.'],
+    ['Fecha de ingreso + ciudad','Casos confirmados en unidades médicas de CDMX. La residencia y el lugar del contagio son desconocidos.'],
+    ['Licencias','SEMOVI: CC BY 4.0. Serie derivada de MexiCOVID19 y código propio: avisos MIT respectivos.'],
+    ['Falacia ecológica','Una correlación entre totales de ciudad no permite atribuir riesgo individual a quienes viajaron.']])+ '<a href="practicas/01_gobierno/README.md">Diccionario y atribuciones</a>');
+  const cluster=()=>`<p>Spark standalone distribuyó tareas desde un master a ${cl.activos_con_tarea_antes.length} workers. Tras perder uno con tareas activas, quedó ${cl.activos_despues.length} ejecutor activo y coincidieron ${n(cl.grupos_iguales_a_pandas)} totales línea–semana con pandas.</p><p>El laboratorio controla recursos y discos propios. La nube permite aprovisionar workers y almacenamiento por demanda. El ensayo usa un solo host: el master y el volumen compartido son puntos únicos de fallo.</p><a href="${cl.workflow}">Ejecución de CI</a>`;
+  html('cluster',cluster);
+  html('ingesta',()=>`<p>CKAN identifica el recurso y su licencia. El ETL calcula SHA-256 y publica un corte Parquet. El RDD transforma cada registro en una clave (domingo, línea); reduceByKey suma viajes y cuenta días completos.</p>${t(['Comparación con descarga oficial','Resultado'],[['Claves compartidas',n(c.comparacion_cortes.claves_compartidas)],['Literales distintos',n(c.comparacion_cortes.literales_afluencia_distintos_en_claves_compartidas)],['SHA-256 de la descarga','<code>'+c.comparacion_cortes.sha256_descarga+'</code>']])}`);
+  function bench(){
+    const sel=document.getElementById('escalaBench');
+    const filas=c.medianas.filter(r=>!sel||r.escala===Number(sel.value));
+    html('benchmark',()=>cifrasBench(E,filas)+`<p>1× es el corte real. 10× y 100× son réplicas sintéticas. pandas/CSV fue el más rápido en las tres escalas de esta consulta, incluyendo el arranque del motor. Cada mediana reúne tres procesos nuevos.</p><p>${hardware.cpu} · ${hardware.logicos_visibles} CPU lógicas · ${n(hardware.ram_sistema_bytes)} bytes RAM · Python ${hardware.python} · ${hardware.java} · ${Object.entries(hardware.versiones).map(([k,v])=>k+' '+v).join(' · ')} · Spark ${hardware.modo_spark}.</p>`);
+  }
+  const escala=document.getElementById('escalaBench');
+  if(escala){escala.innerHTML=[...new Set(c.medianas.map(r=>r.escala))].map(v=>`<option value="${v}">${v}×</option>`).join('');escala.onchange=bench;}
+  bench();
+  html('bayes',()=>{
+    const b=c.bayes_coef.find(r=>r.parametro==='viajes_millones'&&r.bloque==='prueba');
+    return `<p>Por millón de viajes previos, la media posterior es ${n(b.media,2)} casos, con intervalo creíble de 95 % [${n(b.creible_inf,2)}, ${n(b.creible_sup,2)}]. El intervalo cruza cero. ${lecturaH1(c)}</p>`+bandaH1(E,h1Filas(E));
+  });
+  html('alertas',()=>t(['Modelo','F1 alza','AP','VP','FP','FN','VN'],c.h2.filter(r=>r.bloque==='prueba').map(r=>[r.modelo,n(r.f1,3),n(r.ap,3),r.tp,r.fp,r.fn,r.tn]))+'<p>Repetir la dirección anterior gana por F1. La matriz de confusión muestra cuántas falsas alarmas acompañan los aciertos. AP mide la ordenación de probabilidades a través de los umbrales.</p>');
+  html('demanda',()=>{const a=c.mayores_errores[0];return t(['Referencia o modelo','MAE (viajes)','WAPE (%)'],c.h3.filter(r=>r.bloque==='prueba').map(r=>[({r1:'Día anterior',r7:'Mismo día de la semana anterior',ridge:'Ridge'})[r.modelo],n(r.mae,2),n(100*r.wape,2)]))+`<p>El percentil 90 del entrenamiento por línea y día ordena el exceso previsto. Se prioriza una revisión por día: ${c.regla.dias_alerta} de ${c.regla.dias_prueba} días tuvieron señal. Esta frecuencia discrimina poco los días excepcionales.</p><p>Mayor error: ${a.fecha}, L${a.linea_id}. Se previeron ${n(a.r7)} viajes y se observaron ${n(a.real)}.</p>`;});
+  html('lenguaje',()=>t(['Dominio reservado','Macro-F1'],c.sentimiento.evaluacion.map(r=>[r.dominio_prueba,n(r.macro_f1,3)]))+'<p>Corpus UCI en inglés de reseñas de productos, cine y restaurantes, ajeno al Metrobús.</p><h3>LLM experimental · borrador rechazado</h3><blockquote>'+c.primer_borrador_llm.texto_generado+'</blockquote><h3>Redacción verificada con gramática</h3><blockquote>'+c.resumen_llm.texto_generado+'</blockquote>');
+  html('indicadores-deck',()=>t(['Indicador','Fórmula','Valor de red'],etiquetasKPI.map(([label,f,key,d])=>[label,f,n(c.kpis[key],d)]))+'<a class="button primary" href="dashboard.html">Explorar los indicadores</a>');
+  const fases=()=>t(['Fase','Pasos ejecutados','Resultado'],c.fases.map(r=>[r.fase,r.pasos.length,r.completa?'Completa':'Incompleta']));
+  html('estado',()=>cluster()+fases()+'<p>'+c.pruebas+' pruebas en el clon certificado.</p>');
+  html('reproducir',()=>'<pre>python -m pip install -r requirements.txt\npython -m src.cuadernos metrobus_covid.ipynb\npython -m pytest -q\npython -m src.verificar --fase 6</pre>'+fases()+`<p>La certificación original registró ${c.pruebas} pruebas. La bitácora conserva el primer fallo del worker y la repetición exitosa.</p><a href="docs/verificacion.md">Bitácora</a> · <a href="${cl.workflow}">CI con Docker</a>`);
+  html('calidad-dash',()=>`<p>Histórico completo · ${n(p.nulos)} faltantes, ${n(p.fracciones)} fracciones en L4 y ${p.duplicados} claves duplicadas.</p>`+t(['Línea','Faltantes','Fracciones','Primer dato'],c.perfil_lineas.map(r=>[r.linea,n(r.nulas),r.fracciones,r.primer_dato])));
+}
+
+
+function dashboardCurso(E,semanas,columna) {
+  const c=E.datos.curso, n=E.numero, t=E.tabla, desde=E.desplazar(semanas[0].fin,-6), hasta=semanas.at(-1).fin;
+  const enPeriodo=r=>r.fecha>=desde&&r.fecha<=hasta, enLinea=r=>columna===1||r.linea_id===columna-1;
+  const dias=c.demanda.filter(r=>enPeriodo(r)&&enLinea(r));
+  const reglas=c.refuerzos.filter(r=>enPeriodo(r)&&enLinea(r)), senales=reglas.filter(r=>r.revisar_refuerzo);
+  const viajes=semanas.map(s=>columna===1?E.total(s):s.lineas[columna-2]), casos=semanas.map(s=>s.casos);
+  const k={semanas:semanas.length,viajes:E.suma(viajes),casos_cdmx:E.suma(casos),participacion_pct:100*E.suma(viajes)/E.suma(semanas.map(E.total)),pearson:E.correlacion(viajes,casos),mae_h3:E.media(reglas.map(r=>Math.abs(r.prediccion-r.real))),dias_refuerzo:reglas.length?senales.length:null};
+  document.getElementById('indicadores').innerHTML=etiquetasKPI.map(([label,f,key,d])=>`<div class="metric"><strong>${k[key]===null?'Sin dato':n(k[key],d)}</strong><span>${label}</span></div>`).join('');
+  const area=id=>document.querySelector('[data-vista="'+id+'"]');
+  const h=h1Filas(E).filter(enPeriodo), pred=area('predicciones');
+  pred.innerHTML='<h3>H1 · Casos de toda la ciudad</h3>'+bandaH1(E,h);
+  function paginar(parent,headers,rows,title){
+    const box=document.createElement('div');parent.append(box);
+    if(!rows.length){box.textContent='Sin dato en este intervalo de prueba.';return;}
+    let start=0;
+    function render(){
+      box.innerHTML=t(headers,rows.slice(start,start+8),title)+`<div class="controls-inline"><button class="action" data-prev>Anterior</button><span>${start+1}–${Math.min(start+8,rows.length)} de ${rows.length}</span><button class="action" data-next>Siguiente</button><button class="action" data-csv>CSV completo</button></div>`;
+      box.querySelector('table').dataset.paginada='1';
+      const prev=box.querySelector('[data-prev]'),next=box.querySelector('[data-next]');
+      prev.disabled=!start;next.disabled=start+8>=rows.length;
+      prev.onclick=()=>{start-=8;render();box.querySelector('[data-prev]:not(:disabled),[data-next]').focus();};
+      next.onclick=()=>{start+=8;render();box.querySelector('[data-next]:not(:disabled),[data-prev]').focus();};
+      box.querySelector('[data-csv]').onclick=()=>descargarFilas(title,[headers,...rows]);
+    }
+    render();
+  }
+  paginar(pred,['Cierre','Real','Persistencia','OLS','Bayes','Límite inferior','Límite superior'],h.map(r=>[r.fecha,r.real,r.persistencia,n(r.completo,2),n(r.media,2),n(r.pred_inf,2),n(r.pred_sup,2)]),'Casos semanales');
+  pred.insertAdjacentHTML('beforeend','<h3>H3 · Demanda diaria del ámbito seleccionado</h3>');
+  if(dias.length){
+    const agrupados=new Map();
+    for(const r of dias){const par=agrupados.get(r.fecha)||[0,0];par[0]+=r.real;par[1]+=r.r7;agrupados.set(r.fecha,par);}
+    pred.insertAdjacentHTML('beforeend',E.lineaTemporal([...agrupados.keys()],[{valores:[...agrupados.values()].map(a=>a[0]),color:E.colorViajes},{valores:[...agrupados.values()].map(a=>a[1]),color:E.colorCasos,discontinua:true}],'Demanda observada y pronóstico semanal')+'<p>Verde: viajes observados. Naranja discontinuo: mismo día de la semana anterior.</p>');
+  }
+  paginar(pred,['Fecha','Línea','Observado','Día anterior','Semana anterior','Ridge'],dias.map(r=>[r.fecha,r.linea_id,r.real,r.r1,r.r7,n(r.ridge,2)]),'Demanda por fecha y línea');
+  const refs=area('refuerzos');refs.innerHTML='<p>Línea priorizada por exceso sobre el percentil 90 del entrenamiento. El real se conoce después.</p>';
+  if(reglas.length&&!senales.length)refs.insertAdjacentHTML('beforeend','<p>Ninguna línea seleccionada para revisión en este filtro.</p>');
+  else paginar(refs,['Fecha','Línea','Pronóstico','Umbral','Real posterior'],senales.map(r=>[r.fecha,r.linea_id,r.prediccion,n(r.p90_entrenamiento,2),r.real]),'Revisiones sugeridas');
+  const err=area('errores');err.innerHTML='';
+  const diasES=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+  for(const key of ['linea_id','dia']){
+    const grupos=new Map();
+    for(const r of dias){const a=grupos.get(r[key])||[0,0,0];a[0]++;a[1]+=r.real;a[2]+=Math.abs(r.r7-r.real);grupos.set(r[key],a);}
+    const label=key==='dia'?'Día de semana':'Línea';
+    paginar(err,[label,'Observaciones','MAE','WAPE (%)'],[...grupos].sort((a,b)=>a[0]-b[0]).map(([v,[num,real,abs]])=>[key==='dia'?diasES[v]:v,num,n(abs/num,2),n(100*abs/real,2)]),'Errores por '+label);
+  }
+  const peores=[...dias].sort((a,b)=>Math.abs(b.r7-b.real)-Math.abs(a.r7-a.real)).slice(0,5);
+  paginar(err,['Fecha','Línea','Real','Pronóstico','Error absoluto'],peores.map(r=>[r.fecha,r.linea_id,r.real,r.r7,Math.abs(r.r7-r.real)]),'Mayores errores del periodo');
+}
+function descargarFilas(nombre, filas) {
+  const csv=filas.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=nombre+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function descargasTablas(){
+  function enlazar(){
+    document.querySelectorAll('table:not([data-paginada]):not([data-exportada])').forEach(table=>{
+      table.dataset.exportada='1';
+      const button=document.createElement('button');button.className='action csv-tabla';button.textContent='Descargar tabla CSV';
+      table.after(button);button.onclick=()=>descargarFilas(table.caption?.textContent||table.closest('section')?.id||'tabla',[...table.rows].map(row=>[...row.cells].map(cell=>cell.innerText)));
+    });
+  }
+  enlazar();new MutationObserver(enlazar).observe(document.querySelector('main'),{childList:true,subtree:true});
+}
+

@@ -157,3 +157,22 @@ details .tabla-scroll { margin-top: .6rem; }
 .filter-grid + .help { margin-top: .65rem; }
 @media (max-width: 680px) { .eje,.rotulo { font-size: 21px; } }
 @media print { .dash-head { background: white; color: #152e30; } .dash-head .lead,.dash-head .kicker { color: #344c49; } }
+
+/* Las tablas anchas se recorren dentro de su propia región. */
+main, .panel, .filter-grid > *, .controls-inline > *, .block-head > *, .cards > *, article, figure {min-width:0}
+.tabla-scroll,.heat-wrap {max-width:100%;overflow:auto}
+select,input {max-width:100%}
+.evidencia p {max-width:85ch}
+.evidencia code, .hash {overflow-wrap:anywhere;white-space:normal}
+.aviso {position:sticky;top:0;z-index:4;background:#103c3d;color:white;text-align:center;padding:.45rem;font-size:.85rem}
+:focus-visible {outline:3px solid #b54d22;outline-offset:2px}
+main:focus:not(:focus-visible),main[tabindex="-1"]:focus {outline:none}
+.ruta {display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.ruta b {background:#def1e9;color:#103c3d;padding:.65rem;border-radius:.5rem}
+.evidencia details, [data-vista] details {margin:.8rem 0}
+.csv-tabla {margin:.45rem 0 .8rem}
+@media(max-width:600px){.wrap{max-width:100%;box-sizing:border-box}.filter-grid,.split,.grid2,.cover,.charts{grid-template-columns:minmax(0,1fr)} .panel{overflow-wrap:anywhere}.mast-inner{flex-wrap:wrap}.mast-actions{min-width:0;max-width:100%}.mast-actions select{width:9rem}.tabla-scroll,.heat-wrap{width:100%}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid > *, .plots > *, .grid.wide > * {min-width:0}
+pre {white-space:pre-wrap;overflow-wrap:anywhere}
+[data-vista] h3 {margin-top:1rem}
+[data-vista] p + p, [data-vista] figure {margin-top:.8rem}

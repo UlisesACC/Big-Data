@@ -13,9 +13,9 @@
 <noscript><p class="note">Activa JavaScript en el navegador para visualizar los datos y utilizar los filtros.</p></noscript>
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="mast"><div class="wrap mast-inner"><a class="brand" href="presentacion.html">Metrobús CDMX <small>Movilidad y salud</small></a><a class="button" href="presentacion.html">Volver a la presentación</a></div></header>
-<main class="wrap" tabindex="-1" id="contenido">
+<aside class="aviso">Volumen real pequeño · Asociación observacional sin interpretación causal · Casos de toda la CDMX</aside><main class="wrap" tabindex="-1" id="contenido">
   <header class="dash-head"><div class="kicker">Ciudad de México · 2020–2021</div><h1>Dashboard de movilidad y salud</h1><p class="lead">Explora los viajes de la red o de una línea y compáralos con los casos registrados en unidades médicas de toda la ciudad.</p>
-  <nav class="section-nav" aria-label="Secciones del dashboard"><a href="#tendencias">Series</a><a href="#matriz">Matriz de correlación</a><a href="#dispersion">Desfases</a><a href="#datos">Datos semanales</a></nav></header>
+  <nav class="section-nav" aria-label="Secciones del dashboard"><a href="#tendencias">Series</a><a href="#matriz">Matriz de correlación</a><a href="#dispersion">Desfases</a><a href="#datos">Datos semanales</a><a href="#predicciones">Pronósticos de casos y demanda</a><a href="#refuerzos">Refuerzos diarios</a><a href="#errores">Errores de demanda</a><a href="#calidad-dash">Calidad del histórico</a><a href="#benchmark">Benchmark por escala</a><a href="#estado">Clúster y pruebas</a></nav></header>
   <section class="panel" aria-label="Filtros del dashboard"><div class="filter-grid">
     <label class="control">Desde el domingo<select id="desde"></select></label><label class="control">Hasta el domingo<select id="hasta"></select></label>
     <label class="control">Afluencia de<select id="linea"></select></label><button class="action" type="button" id="restablecer">Restablecer</button></div>
@@ -39,7 +39,7 @@
   </section>
   <section id="datos" class="panel dash-block"><div class="block-head"><h2>Datos del intervalo</h2><button type="button" class="action" id="descargar">Descargar CSV del intervalo</button></div>
     <div id="resumenDash"></div><details><summary>Ver registros por semana</summary><div id="tablaDash"></div></details><p class="help">La tabla y la descarga contienen totales de viajes del ámbito elegido y casos de la CDMX para cada semana completa seleccionada.</p></section>
-  <footer class="nav-foot"><a href="presentacion.html#pronostico">Ver el modelo de regresión</a><a href="presentacion.html#cobertura">Consultar cobertura y conteos</a></footer>
+  <section class="panel dash-block" id="predicciones"><h2>Pronósticos de casos y demanda</h2><div data-vista="predicciones"></div></section><section class="panel dash-block" id="refuerzos"><h2>Refuerzos diarios</h2><div data-vista="refuerzos"></div></section><section class="panel dash-block" id="errores"><h2>Errores de demanda</h2><div data-vista="errores"></div></section><section class="panel dash-block" id="calidad-dash"><h2>Calidad del histórico</h2><div data-vista="calidad-dash"></div></section><section class="panel dash-block" id="benchmark"><h2>Benchmark por escala</h2><label>Escala <select id="escalaBench"></select></label><div data-vista="benchmark"></div></section><section class="panel dash-block" id="estado"><h2>Clúster y pruebas</h2><div data-vista="estado"></div></section><footer class="nav-foot"><a href="presentacion.html#pronostico">Ver el modelo de regresión</a><a href="presentacion.html#cobertura">Consultar cobertura y conteos</a></footer>
 </main>
 <script type="application/json" id="datos-estudio">
 @@DATOS@@
@@ -104,6 +104,7 @@ function iniciarDashboard(E) {
     $('resumenDash').innerHTML = tabla(['Variable','Mínimo','Mediana','Media','Máximo'], [[`Viajes · ${E.nombre[columna]}`,viajes],['Casos · CDMX',casos]].map(([titulo,serie])=>[titulo,n(Math.min(...serie)),n(cuantiles(serie,.5),1),n(media(serie),1),n(Math.max(...serie))]));
     $('tablaDash').innerHTML = tabla(['Domingo de cierre',`Viajes · ${E.nombre[columna]}`,'Casos · CDMX'],seleccion.map((s,i)=>[fecha(s.fin),n(viajes[i]),n(s.casos)]));
     actualizarSeries(); actualizarAsociacion();
+    dashboardCurso(E,seleccion,columna);
   }
   for (const id of ['desde','hasta','linea']) $(id).addEventListener('change',()=>actualizarFiltro(id));
   for (const id of ['escala','metodo']) $(id).addEventListener('change',actualizarAsociacion);
@@ -121,10 +122,12 @@ function iniciarDashboard(E) {
     a.download = `metrobus_${columna===1?'red':'L'+(columna-1)}_${seleccion[0].fin}_${seleccion.at(-1).fin}.csv`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
+  dibujarCurso(E);
   actualizarFiltro('inicio');
 }
 
 iniciarDashboard(crearEstudio(JSON.parse(document.getElementById('datos-estudio').textContent)));
+descargasTablas();
 </script>
 </body>
 </html>
